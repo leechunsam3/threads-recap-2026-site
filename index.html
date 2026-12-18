@@ -18,12 +18,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #69faff}
 #ui>*{position:absolute;display:block;border-radius:999px}
 #ui>.hit:hover{background:#fff1}
 #ui>.hit:active{background:#fbba902a}
-#ui>.creator-follow{top:92.25%;bottom:0;left:50%;transform:translateX(-50%);display:grid;place-items:center;text-decoration:none;white-space:nowrap}
-.creator-follow span{display:flex;align-items:center;gap:.38em;padding:.5em .9em;border:1px solid #ffaf8759;border-radius:inherit;background:#251818;color:#eabca8;font-size:clamp(11px,1.55dvh,14px);line-height:1;font-weight:650}
-.creator-follow strong{color:#fff8ee;font-weight:800}
-.creator-follow:hover span{background:#36221f;border-color:#ffaf87a3}
-#ui>.creator-follow:focus-visible{outline:none}
-.creator-follow:focus-visible span{outline:2px solid #69faff;outline-offset:3px}
+#ui>.creator-profile{top:92.25%;bottom:0;left:22%;width:56%;outline-offset:-5px}
 nav{position:absolute;inset:0;pointer-events:none}
 nav button{height:48px;width:48px;border-radius:50%;background:#ebdeff0d;pointer-events:auto;position:absolute;top:50%;display:grid;place-items:center;transition:background .2s,transform .2s}
 nav button:hover{background:#ffffff21;transform:scale(1.08)}
@@ -136,7 +131,6 @@ details p{margin-top:12px;font-size:15px}
  <footer><button id="primary"></button><button id="extra"></button></footer>
  </div></dialog>
 
-<template id="creator-follow"><a class="creator-follow" href="https://www.threads.com/@leechunsam3" target="_blank" rel="noopener noreferrer"><span>커피 대신 <strong>춘삼이 팔로우</strong></span></a></template>
 <script>const glyph=new Path2D('M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z');
 // Each control point defines the spine of a ribbon, its width and optional depth.
 const out=document.querySelector('canvas'), ctx=out.getContext('2d',{alpha:false});
@@ -697,6 +691,33 @@ function kind(t,m){
  note(t,data.timed?'주로 '+data.hour+'에 썼어.':'게시 시각은 확인되지 않았어.',data.replies===null?'답글 수는 확인되지 않았어.':'내가 쓴 글 중 답글은 '+percentage())
 }
 function disabled(j){return j===0&&!data.win?.text||j===1&&!data.reply?.text}
+const profileLabel='춘삼이 응원하기';
+const signatureThread=new Path2D(
+ 'M24 770 C65 754 104 788 136 771 C164 756 149 746 140 764 C137 747 121 757 136 771 Q142 776 154 768 '+
+ 'M310 769 C337 757 374 779 426 764'
+);
+function creatorSignature(m){
+ const hover=over==='creator';
+ const silkColor=ctx.createLinearGradient(20,0,430,0);
+ silkColor.addColorStop(0,'#beadff00');
+ silkColor.addColorStop(.19,'#cd95f19e');
+ silkColor.addColorStop(.28,'#ff91ba');
+ silkColor.addColorStop(.33,'#ffdeb7');
+ silkColor.addColorStop(.73,'#ffc4a1');
+ silkColor.addColorStop(.87,'#daa2da88');
+ silkColor.addColorStop(1,'#beadff00');
+ ctx.strokeStyle=silkColor;
+ ctx.lineWidth=hover?2:1.45;
+ ctx.shadowColor='#ff819a88';
+ ctx.shadowBlur=hover?10:5;
+ ctx.stroke(signatureThread);
+ spark(329,765,hover?7:5,m,pearl);
+ ctx.shadowBlur=0;
+ mid(profileLabel,773,17,hover?pearl:'#ded8e5',710);
+ ctx.translate(292,767);
+ ctx.scale(.61,.61);
+ arrow(0,0,hover?pearl:muted,-PI/4)
+}
 function posterCard(t,m,save){
  const d=data,v=poster===0?d.win:poster===1?d.reply:null;
  pageBase(m);
@@ -717,8 +738,9 @@ function posterCard(t,m,save){
  });
  if(!save)enter(t,.45,()=>{
    box(32,627,386,62,34,pearl);mid('이미지 저장',666,21,black,870);
-   label('카드 바꾸기',192,719,18,white,'right');line(225,703,225,721,'#ffffff46');label('다시 보기',265,719,18,white)
+   label('카드 바꾸기',195,721,18,white,'right');line(225,705,225,723,'#ffffff46');label('다시 보기',255,721,18,white)
  })
+ if(!save)enter(t,.6,()=>creatorSignature(m),10,1)
 }
 const scenes=[home,cover,calendar,clock,views,quiz,hit,replies,topReply,emoji,kind,posterCard];
 function paint(i,t,m,save=false){
@@ -961,7 +983,15 @@ function buildUI(){
   button('이미지 저장',32,627,386,62,download);
   button('카드 바꾸기',30,689,184,49,posterOptions);
   button('다시 보기',233,689,182,49,()=>go(1));
-  ui.append(el('creator-follow').content.cloneNode(true));
+  const profile=document.createElement('a');
+  profile.className='creator-profile';
+  profile.href='https://www.threads.com/@leechunsam3';
+  profile.target='_blank';
+  profile.rel='noopener noreferrer';
+  profile.setAttribute('aria-label',profileLabel+' (Threads 프로필 열기)');
+  profile.onpointerenter=()=>{over='creator'};
+  profile.onpointerleave=()=>{over=-1};
+  ui.append(profile);
  }else{
   button('집계 기준',301,730,148,68,()=>sheet('이 장의 집계 기준',method[i-1]+'\n\n'+data.from+' ~ '+data.through+' (KST)\n'+data.asOf+' 수집'+(data.partial?' · 일부 기록':'')+(isDemo?' · 예시':'')));
  }

@@ -604,7 +604,7 @@ function normalize(d){
  const choices=top.slice();
  // Move the winner around deterministically. Ties all count as correct.
  if(choices.length>1){const j=n%choices.length;[choices[0],choices[j]]=[choices[j],choices[0]]}
- const scope=sampled?'표본 '+sampleSize+'건':d.limited?'조회 제한 · 일부 기록':d.partial?'일부 기록':'';
+ const scope=sampled?'표본 '+sampleSize+'건':d.limited?'조회 제한':'';
  return {...d,sampled,scope,timed,n,top,emoji,handle:'@'+d.handle.replace(/^@/,''),daysCount:days.length,week,peak,weekday,slot,zone,hour,ratio,upper,replyUncertain,type,title,nickname,counts,streak,choices,reply,
   evidence:[md(d.from)+' – '+md(d.through),scope].filter(Boolean).join('  ·  '),
   win:top[0],hours:h}
@@ -636,9 +636,9 @@ function recordLine(j){
  if(d.replyUncertain)return posts+'  ·  답글과 이어쓰기 '+fmt(d.replyUncertain)+'개';
  return (d.views>0&&recordLine(3))||recordLine(4)||(d.win?.likes?posts+'  ·  최고 좋아요 '+fmt(d.win.likes)+'개':posts)
 }
-const srTitles=()=>['Threads Recap 2026',data.handle+' '+data.evidence,'원글 '+data.n+'편. 최장 '+data.streak+'일 연속',data.timed?'가장 많이 쓴 시간 '+data.hour:'시각 미확인','원글 조회 '+(data.views??'미확인'),'어떤 글이 좋아요 1위일까?',data.win?headline(data.win,'원글')+' 좋아요 '+data.win.likes:'좋아요 기록 없음','내가 쓴 답글 '+replyCountLabel()+' 비중 '+percentage(),data.reply?headline(data.reply,'내 답글')+' 조회 '+data.reply.views:'답글 조회 기록 없음',data.emoji.map(e=>e.join(' ')).join(', ')||'이모지 없음',data.title+' '+data.nickname,'내 결산 '+posterLabels[poster]+' 포스터. '+data.nickname+'. '+(poster>=2?recordLine(poster):headline(poster===0?data.win:data.reply,''))];
+const srTitles=()=>['Threads Recap 2026',data.handle,'원글 '+data.n+'편. 최장 '+data.streak+'일 연속',data.timed?'가장 많이 쓴 시간 '+data.hour:'시각 미확인','원글 조회 '+(data.views??'미확인'),'어떤 글이 좋아요 1위일까?',data.win?headline(data.win,'원글')+' 좋아요 '+data.win.likes:'좋아요 기록 없음','내가 쓴 답글 '+replyCountLabel()+' 비중 '+percentage(),data.reply?headline(data.reply,'내 답글')+' 조회 '+data.reply.views:'답글 조회 기록 없음',data.emoji.map(e=>e.join(' ')).join(', ')||'이모지 없음',data.title+' '+data.nickname,'내 결산 '+posterLabels[poster]+' 포스터. '+data.nickname+'. '+(poster>=2?recordLine(poster):headline(poster===0?data.win:data.reply,''))];
 const method=[
- '한국 시간 기준으로 확인한 2026년 기록이에요. ‘일부 기록’은 전체 연도나 전체 목록이 확보되지 않았다는 뜻이에요. 다른 사람과 비교할 때는 기간과 표본도 확인해 주세요.',
+ '한국 시간 기준으로 확인한 2026년 기록이에요.',
  '원글을 쓴 날짜가 연달아 이어지는 최장 기간이에요. 하루에 여러 편을 올려도 하루로 세요. 이어 쓴 글은 첫 글만 셌어요.',
  '원글을 올린 시각을 한국 시간으로 한 시간씩 나눴어요. 최댓값이 같으면 이른 시각을 표시해요. 요일은 일요일부터 비교해요.',
  '수집일에 조회 수를 확인할 수 있었던 원글의 누적 조회를 더했어요. 답글과 이어 쓴 글은 제외했어요. 같은 사람이 여러 번 볼 수 있어요.',
@@ -733,12 +733,15 @@ function pageBase(m){
 }
 function header(i,save){
  if(save)return;
- if(i)for(let j=0;j<11;j++)box(26+j*34.55,19,30.55,2.8,2,j<i?white:'#ffffff35');
+ if(i){
+  const {deck}=results,k=deck.indexOf(i),w=398/deck.length;
+  for(let j=0;j<deck.length;j++)box(26+j*w,19,w-4,2.8,2,j<=k?white:'#ffffff35')
+ }
  if(i===11)return;
  logo(27,i?43:28,35,white);
  bold('2026',421,i?69:54,18,{...right,c:white,ls:-.03});
  if(!i)return;
- if(i>1&&data.sampled)mid(data.scope+' 기준',68,16,muted,690);
+ if(data.sampled)mid(data.scope+' 기준',68,16,muted,690);
  if(i!==1)label(data.handle,29,764,16,white,'left',240);
  label('집계 기준',394,764,16,muted,'right');ring(410,758,8,white);txt('i',410,763,13,{c:black})
 }
@@ -807,7 +810,7 @@ function cover(t,m){
  enter(t,.19,()=>bold('26',247,567,201,{fit:342,sy:1.15,ls:-.045,c:tangerine}),28,.84,.69);
  if(f>.34)silk(orbit,m,{wave:6,seed:2.7,hue:-.07,phase:min(.756,f),start:.355});
  spark(63,201,19,m);spark(400,543,24,m);
- enter(t,.38,()=>{mid(data.handle,659,25);mid('2026. '+data.evidence,693,18,muted,650)});
+ enter(t,.38,()=>mid(data.handle,665,28));
  enter(t,.49,()=>{arrow(225+sin(m*3)*3,758,white)})
 }
 function blank(t,m,s,reason){
@@ -1036,42 +1039,37 @@ function creatorSignature(m){
  ctx.scale(.61,.61);
  arrow(0,0,hover?pearl:muted,-PI/4)
 }
+function shareHeader(save=true){
+ logo(28,save?38:47,35,white);
+ label(data.handle,75,save?65:73,18,pearl,'left',245);
+ bold('2026',420,save?65:73,17,{...right,c:white});
+ if(save){
+  if(data.sampled)label(data.scope,27,762,15,muted);
+  label(handleBy,423,762,15,muted,'right')
+ }else if(data.sampled)mid(data.scope,589,15,muted,650)
+}
 function posterCard(t,m,save){
  const d=data,v=poster===0?d.win:poster===1?d.reply:null;
  pageBase(m);
- const y=save?277:258;
- enter(t,0,()=>{logo(28,save?38:47,35,white);label(d.handle,75,save?65:73,18,pearl,'left',245);bold('2026',420,save?65:73,17,{...right,c:white})});
- if(resultTab===1)badgeScene(t,m,save);
- else if(resultTab===2)bingoScene(t,m,save);
- else{
-  sky(m,78,save?356:240);emblem(m,t,y,save?1.03:.66);
-  enter(t,.21,()=>{
-   mid(d.nickname,save?524:446,56,white,920,395)
-  });
-  enter(t,.34,()=>{
-   if(v){
-    mid(crop(v.text,21),save?610:511,24,pearl,830,380);
-    mid(poster===0?'좋아요 '+fmt(v.likes)+'개':'내 답글 조회 '+fmt(v.views)+'회',save?650:549,19,tangerine,790)
-   }else{
-    mid(recordLine(poster),save?611:514,26,tangerine,815)
-   }
-  });
- }
- if(!save)tabBar();
+ sky(m,78,save?356:240);emblem(m,t,save?277:244,save?1.03:.87);
+ enter(t,0,()=>shareHeader(save));
+ enter(t,.21,()=>mid(d.nickname,save?524:449,56,white,920,395));
  enter(t,.34,()=>{
-  if(save){label(d.evidence,27,762,15,muted);label(handleBy,423,762,15,muted,'right')}
-  else mid(d.evidence,603,15,muted,650)
+  if(v){
+   mid(crop(v.text,21),save?610:511,24,pearl,830,380);
+   mid(poster===0?'좋아요 '+fmt(v.likes)+'개':'내 답글 조회 '+fmt(v.views)+'회',save?650:549,19,tangerine,790)
+  }else mid(recordLine(poster),save?611:522,26,tangerine,815)
  });
  if(!save)enter(t,.45,()=>{
-   box(32,627,386,62,34,pearl);txt('이미지 저장',242,666,21,{c:black,weight:870});arrow(173,653,black,PI/2,.84);line(164,666,182,666,black,2);
-   if(!resultAction())mid('다시 보기',721,18);
-   else{label(resultAction(),195,721,18,white,'right');line(225,705,225,723,'#ffffff46');label('다시 보기',255,721,18,white)}
+  box(32,627,386,62,34,pearl);txt('이미지 저장',242,666,21,{c:black,weight:870});arrow(173,653,black,PI/2,.84);line(164,666,182,666,black,2);
+  label('카드 바꾸기',195,721,18,white,'right');line(225,705,225,723,'#ffffff46');label('다시 보기',255,721,18,white)
  })
 }
 const scenes=[home,cover,calendar,clock,views,quiz,hit,replies,topReply,emoji,kind,posterCard];
 function paint(i,t,m,save=false){
  ctx.setTransform(out.width/W,0,0,out.height/H,0,0);ctx.lineCap='butt';
- scenes[i](t,m,save);
+ if(typeof i==='string')bonusScene(i,t,m,save);
+ else scenes[i](t,m,save);
  if(!save&&(i===0||i===11))enter(t,.6,()=>creatorSignature(m),10,1);
  header(i,save);noise()
 }
@@ -1083,9 +1081,7 @@ const designs=[
 ];
 const triples=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const completed=marks=>triples.filter(line=>line.every(i=>marks.has(i)));
-const resultTabs=['대표 카드','내 배지','빙고'];
 const badgePaths=['badges','badges/streak','badges/likes'];
-let resultTab=0,award=0;
 const seals=designs.map((_,idx)=>{
  const shape=new Path2D();
  for(let j=0;j<=360;j++){
@@ -1125,26 +1121,29 @@ function medal(i,x,y,size,m){
 }
 // Only use observations in the current v2 result. Never look at quiz choices or previous runs.
 function highlights(d){
- const awards=[],add=(style,name,caption)=>awards.push({style,name,caption});
+ const awards=[];
+ function add(after,style,name,caption){
+  awards.push({after,style,name,caption,id:badgePaths[style]})
+ }
  const dayMax=Math.max(0,...d.counts),weekDays=d.week.filter(Boolean).length;
  const r=d.replies,n=d.n,likes=d.win?.likes,replyViews=d.reply?.views;
  const [emoji,times]=d.emoji[0]||['',0];
  const extras=d.replyUncertain?'최소 ':'';
- if(r>=5&&d.ratio>.5)add(0,'답글란에 입주','답글 '+extras+fmt(r)+'개');
- else if(n>=5&&d.upper!==null&&d.upper<=.25)add(0,'원글이 본캐','원글 '+fmt(n)+'편');
- else if(r&&n===r&&!d.replyUncertain)add(0,'정확히 반반','원글 '+fmt(n)+'편  ·  답글 '+fmt(r)+'개');
- else if(r&&n)add(0,'쓰고 또 답하고','원글 '+fmt(n)+'편  ·  답글 '+extras+fmt(r)+'개');
- else if(r)add(0,'답글로 출석','답글 '+extras+fmt(r)+'개');
- if(d.streak>=7)add(1,'휴재가 뭐야?',fmt(d.streak)+'일 연속 연재');
- else if(dayMax>=3)add(1,'키보드 과열','하루에만 '+fmt(dayMax)+'편');
- else if(d.streak>=2)add(1,'다음 화 있음',fmt(d.streak)+'일 연속 연재');
- else if(d.timed&&d.peak<=5)add(1,'새벽반 반장',d.hour+'에 '+fmt(d.hours[d.peak])+'편');
- else if(n&&!awards.length)add(1,n>1?'틈틈이 연재':'오늘의 한 편','원글 '+fmt(n)+'편');
- if(replyViews>=100000)add(2,'답글이 터졌다','답글 하나로 조회 '+fmt(replyViews)+'회');
- else if(likes>=100)add(2,'하트 한 트럭','글 하나에 하트 '+fmt(likes)+'개');
- else if(times>=3)add(2,'거의 내 서명',emoji+'  ×  '+fmt(times));
- else if(likes>0)add(2,'하트가 왔어','한 편에 하트 '+fmt(likes)+'개');
- else if(d.views>0)add(2,'누가 봤을까','원글 조회 '+fmt(d.views)+'회');
+ if(r>=5&&d.ratio>.5)add(7,0,'답글란에 입주','답글 '+extras+fmt(r)+'개');
+ else if(n>=5&&d.upper!==null&&d.upper<=.25)add(7,0,'원글이 본캐','원글 '+fmt(n)+'편');
+ else if(r&&n===r&&!d.replyUncertain)add(7,0,'정확히 반반','원글 '+fmt(n)+'편  ·  답글 '+fmt(r)+'개');
+ else if(r&&n)add(7,0,'쓰고 또 답하고','원글 '+fmt(n)+'편  ·  답글 '+extras+fmt(r)+'개');
+ else if(r)add(7,0,'답글로 출석','답글 '+extras+fmt(r)+'개');
+ if(d.streak>=7)add(2,1,'휴재가 뭐야?',fmt(d.streak)+'일 연속 연재');
+ else if(dayMax>=3)add(2,1,'키보드 과열','하루에만 '+fmt(dayMax)+'편');
+ else if(d.streak>=2)add(2,1,'다음 화 있음',fmt(d.streak)+'일 연속 연재');
+ else if(d.timed&&d.peak<=5)add(3,1,'새벽반 반장',d.hour+'에 '+fmt(d.hours[d.peak])+'편');
+ else if(n&&!awards.length)add(2,1,n>1?'틈틈이 연재':'오늘의 한 편','원글 '+fmt(n)+'편');
+ if(replyViews>=100000)add(8,2,'답글이 터졌다','답글 하나로 조회 '+fmt(replyViews)+'회');
+ else if(likes>=100)add(6,2,'하트 한 트럭','글 하나에 하트 '+fmt(likes)+'개');
+ else if(times>=3)add(9,2,'거의 내 서명',emoji+'  ×  '+fmt(times));
+ else if(likes>0)add(6,2,'하트가 왔어','한 편에 하트 '+fmt(likes)+'개');
+ else if(d.views>0)add(4,2,'누가 봤을까','원글 조회 '+fmt(d.views)+'회');
  const cells=[];
  function cell(name,test,why){cells.push({name,test,why:test===null?'이 기록은 확인할 수 없었어.':why})}
  const hourTotal=(a,b)=>d.timed?sum(d.hours.slice(a,b)):null;
@@ -1159,33 +1158,35 @@ function highlights(d){
  cell('월화수목\n금토글',weekDays===7,'일곱 요일 중 '+weekDays+'일에 글을 썼어.');
  cell('밤 11시\n마감반',late===null?null:late>0,'밤 11시부터 자정 전까지 쓴 글이 '+fmt(late)+'편이야.');
  const marks=new Set(cells.flatMap((c,i)=>c.test?[i]:[])),wins=completed(marks);
- return {awards,cells,wins,inLine:new Set(wins.flat()),count:marks.size}
+ // Keep the eleven original question IDs stable. Put each badge after its evidence.
+ const deck=[];
+ for(let i=1;i<=11;i++){
+  deck.push(i);
+  for(const a of awards)if(a.after===i)deck.push(a.id);
+  if(i===9)deck.push('bingo')
+ }
+ return {deck,awards,cells,wins,inLine:new Set(wins.flat()),count:marks.size}
 }
 let results=highlights(data);
-function badgeScene(t,m,save){
- const a=results.awards[award],tone=designs[a.style].tone;
- const solo=save||results.awards.length===1,y=solo?311:275;
- bloom(225,y,202,tone[2]+'45');
+function badgeScene(a,t,m,save){
+ const tone=designs[a.style].tone,y=save?314:295;
+ sky(m,114,371);bloom(225,y,226,tone[2]+'52');
  strand(t,m,y+19,1.5,2.9);
-
+ if(!save)burst(t-.24,y,31);
  enter(t,0,f=>{
-  medal(a.style,225,y+4*sin(m),(solo?1.25:.92)+.07*sin(f*PI),m);
-  spark(225-(solo?104:70),y-(solo?100:64),18,m);spark(225+(solo?110:73),y+(solo?86:52),14,m+2)
+  medal(a.style,225,y+5*sin(m),1.35+.09*sin(f*PI),m);
+  spark(112,y-107,19,m);spark(331,y+87,16,m+2);spark(359,y-91,8,m+1)
  },26,.71);
- enter(t,.07,()=>{
-  mid(a.name,save?554:solo?510:419,save?51:37,pearl,920);
-  mid(a.caption,save?615:solo?554:455,save?23:20,tone[1],770)
- });
- if(!save&&results.awards.length>1)results.awards.forEach((b,j)=>{
-  const x=225+126*(j-(results.awards.length-1)/2),on=award===j,c=designs[b.style].tone;
-  box(x-57,477,114,92,20,on?c[2]+'2b':'#ffffff09',on?c[1]:'#ffffff25',on?2:1);
-  medal(b.style,x,511,.24,j+1);txt(b.name,x,555,16,{c:on?white:muted,fit:103})
+ enter(t,.12,()=>{
+  mid(a.name,save?554:530,51,pearl,920);
+  mid(a.caption,save?615:581,24,tone[1],770)
  })
 }
+const boardY=202,boardStep=121;
 function bingoScene(t,m,save){
  const {cells,wins,inLine,count}=results;
- const top=save?253:173,row=save?130:114,h=row-9;
- if(save)mid('스레더 빙고',158,42,pearl,920);
+ const top=save?253:boardY,row=save?130:boardStep,h=row-9;
+ mid('스레더 빙고',save?158:159,save?42:36,pearl,920);
  strand(t,m,top+1.5*row,1.2,2.7);
  cells.forEach(({name,test},i)=>enter(t,.035*i,()=>{
   const x=31+132*(i%3),y=top+row*Math.floor(i/3),won=inLine.has(i);
@@ -1204,44 +1205,30 @@ function bingoScene(t,m,save){
  },12));
  const score=count+'칸'+(wins.length?'  ·  '+wins.length+'빙고':'');
  const unknown=cells.some(c=>c.test===null);
- mid(score+(unknown?'    － 미확인':''),save?210:559,unknown?21:25,tangerine);
+ mid(score+(unknown?'    － 미확인':''),save?210:609,unknown?21:25,tangerine);
  if(wins.length&&!save)burst(t-.37,375,23)
 }
-function tabBar(){
- box(26,96,398,56,28,'#ffffff0d','#ffffff23');
- box(30+130*resultTab,100,130,48,24,pearl);
- resultTabs.forEach((s,i)=>txt(s,95+130*i,131,19,{c:resultTab===i?ink:muted}))
+function bonusScene(id,t,m,save){
+ pageBase(m);
+ if(id==='bingo')bingoScene(t,m,save);
+ else badgeScene(results.awards.find(a=>a.id===id),t,m,save);
+ if(save){shareHeader();return}
+ enter(t,.38,()=>{
+  box(91,650,201,58,29,'#ffffff0e','#ffffff45',1.2);
+  arrow(134,675,pearl,PI/2,.78);line(126,687,142,687,pearl,1.9);
+  txt('이미지 저장',209,686,19,{c:pearl,weight:830});
+  ring(330,679,29,pearl);arrow(330,679,ink)
+ })
 }
-function resultControls(button){
- function select(tab,j=award){
-  if(resultTab===tab&&award===j)return;
-  resultTab=tab;award=j;
-  if(isDemo)history.replaceState(null,'','#'+(tab===2?'bingo':tab===1?badgePaths[j]:'result'));
-  started=performance.now();elapsed=0;buildUI();drawNow();
-  ui.querySelector('[data-selected]')?.focus({preventScroll:true})
- }
- resultTabs.forEach((s,i)=>{
-  const b=button(s,30+130*i,94,130,60,()=>select(i));
-  b.setAttribute('aria-pressed',resultTab===i);
-  if(i===resultTab)b.dataset.selected=''
- });
- if(resultTab===1){
-  const a=results.awards[award];sr.textContent=data.handle+' '+data.evidence+'. '+a.name+'. '+a.caption;
-  if(results.awards.length>1)results.awards.forEach((b,i)=>{
-   const x=225+126*(i-(results.awards.length-1)/2);
-   button(b.name,x-57,477,114,92,()=>select(1,i),i,false).setAttribute('aria-pressed',award===i)
-  })
- }else if(resultTab===2){
-  sr.textContent=data.handle+' '+data.evidence+'. '+results.count+'칸, '+results.wins.length+'빙고';
+function bonusControls(button,id){
+ if(id==='bingo'){
   results.cells.forEach(({name,test,why},i)=>{
    const title=name.replace('\n',i===7?'':' '),status=test===null?'미확인':test?'해당':'해당 없음';
-   button(title+' · '+status,31+132*(i%3),173+114*Math.floor(i/3),123,105,()=>sheet(title,why),i,false)
+   button(title+' · '+status,31+132*(i%3),boardY+boardStep*Math.floor(i/3),123,boardStep-9,()=>sheet(title,why),i,false)
   })
  }
-}
-const resultAction=()=>['카드 바꾸기','','빙고 기준'][resultTab];
-function explainResult(){
- sheet('스레더 빙고','가로, 세로, 대각선으로 세 칸이 이어지면 한 줄이야. 칸을 누르면 기록이 보여.\n\n✓ 해당   ○ 해당 없음   － 미확인\n'+data.evidence)
+ button('이미지 저장',91,647,201,64,download);
+ button('다음 장',298,647,64,64,()=>step(1))
 }
 
 const storeKey='threads.recap.guide.2026.muse2';
@@ -1487,7 +1474,7 @@ const el=id=>document.getElementById(id),drawer=el('drawer'),paste=el('paste');
 let started=0,elapsed=0,last=0,ready=false;
 function drawNow(){
  const t=media.matches?4:elapsed;
- paint(current,t,media.matches?2.2:t+1.3*current);transition(t)
+ paint(current,t,media.matches?2.2:t+1.3*(results.deck.indexOf(current)+1));transition(t)
 }
 function frame(n){
  if(!ready||still)return;
@@ -1497,11 +1484,13 @@ function frame(n){
 function buildUI(){
  ui.replaceChildren();over=-1;const i=current;
  prev.hidden=!i;next.hidden=i===11||!i;
- const scope=i>1&&data.sampled?data.scope+' 기준. ':'';
- const announcement=i===9&&guessing()?'내가 가장 많이 쓴 이모지를 골라 보세요.':srTitles()[i];
+ const scope=i&&data.sampled?data.scope+' 기준. ':'';
+ const badge=results.awards.find(a=>a.id===i);
+ const announcement=badge?badge.name+'. '+badge.caption:
+  i==='bingo'?'스레더 빙고. '+results.count+'칸, '+results.wins.length+'빙고':i===9&&guessing()?'내가 가장 많이 쓴 이모지를 골라 보세요.':srTitles()[i];
  const judged=i===9&&emojiGuess!==null||i===6&&selected!==null;
  const feedback=judged?((i===9?emojiCorrect():postCorrect())?'정답! ':'아쉬워요. '):'';
- sr.textContent=(i?i+' / 11. ':'')+scope+feedback+announcement+(i===10?' '+score():'');
+ sr.textContent=(i?(results.deck.indexOf(i)+1)+' / '+results.deck.length+'. ':'')+scope+feedback+announcement+(i===10?' '+score():'');
  function button(label,x,y,w,h,fn,id=-1,hit=true){
   let b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.className=hit?'hit':'';
   Object.assign(b.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
@@ -1534,20 +1523,20 @@ function buildUI(){
   }
  }
  if(i===11){
-  resultControls(button);
   button('이미지 저장',32,627,386,62,download);
-  if(resultAction())button(resultAction(),30,689,184,49,resultTab?explainResult:posterOptions);
-  button('다시 보기',resultAction()?233:134,689,182,49,()=>go(1));
+  button('카드 바꾸기',30,689,184,49,posterOptions);
+  button('다시 보기',233,689,182,49,()=>go(1));
   addCreatorLink();
  }else{
-  button('집계 기준',301,730,148,68,()=>showMethod(i));
+  if(typeof i==='string')bonusControls(button,i);
+  button('집계 기준',301,730,148,68,()=>showMethod(badge?.after??i));
  }
  button('첫 화면',18,32,59,58,()=>go(0))
 }
 function showMethod(i){
  const basis=data.sampled?'한 달에 최대 12건씩 고른 '+data.scope+'으로 계산했어요. 건수와 순위, 연속 기록은 이 안에서만 비교해요.\n\n':'';
- const detail=data.sampled&&i===1?'표시된 기간 중 확인할 수 있는 기록을 골랐어요. 전체 기간의 실제 활동량은 더 많을 수 있어요.':method[i-1];
- const source=[data.asOf+' 수집',data.scope,isDemo?'예시':''].filter(Boolean).join(' · ')+(data.limited?'\n조회 제한으로 멈춘 시점까지 확인한 기록이에요.':'');
+ const detail=i==='bingo'?'가로, 세로, 대각선으로 세 칸이 이어지면 한 줄이야. 칸을 누르면 기록이 보여.\n\n✓ 해당   ○ 해당 없음   － 미확인':method[i-1];
+ const source=[data.asOf+' 수집',data.scope||(data.partial?'확인한 범위만 집계':''),isDemo?'예시':''].filter(Boolean).join(' · ')+(data.limited?'\n조회 제한으로 멈춘 시점까지 확인한 기록이에요.':'');
  const bounds=data.replyUncertain&&[7,8,10].includes(i)?
   '\n\n일반 답글과 이어쓰기를 구분할 수 없는 글이 '+fmt(data.replyUncertain)+'개예요. '+(data.ratio===null?'일반 답글 수는 미확인으로 뒀어요.':
   '확인한 '+fmt(data.replies)+'개부터 최대 '+fmt(data.replies+data.replyUncertain)+'개까지 계산해 양쪽의 유형이 같을 때만 표시해요. 비중은 반올림했어요.'):'';
@@ -1565,8 +1554,10 @@ function addCreatorLink(){
  ui.append(profile);
 }
 function download(){
- const w=out.width;resize(1080);paint(11,4,2,true);
- let a=document.createElement('a');a.href=out.toDataURL('image/png');a.download='Threads-Recap-2026-'+data.handle.slice(1)+'-'+(resultTab===1?results.awards[award].name:resultTab===2?'빙고':posterLabels[poster])+'.png';a.click();
+ const badge=results.awards.find(a=>a.id===current);
+ const name=badge?.name??(current==='bingo'?'빙고':posterLabels[poster]);
+ const w=out.width;resize(1080);paint(current,4,2,true);
+ let a=document.createElement('a');a.href=out.toDataURL('image/png');a.download='Threads-Recap-2026-'+data.handle.slice(1)+'-'+name+'.png';a.click();
  resize(w);drawNow()
 }
 let previous=null,dir=1;
@@ -1580,16 +1571,27 @@ function transition(t){
 function freeze(d=1){
  dir=d;previous=document.createElement('canvas');previous.width=out.width;previous.height=out.height;previous.getContext('2d').drawImage(out,0,0)
 }
-function go(i,tab=0,j=0){
- if(i===11){results=highlights(data);resultTab=tab;award=j}
- if(i!==11&&current===11&&isDemo)clearRoute();
- if(!i&&current&&location.hash==='#demo')clearRoute();
- if(current!==i&&!media.matches)freeze(i>current?1:-1);
- current=min(11,max(0,i));if(current<=5)selected=null;
- if(current<9){emojiGuess=null;emojiRevealed=false}
+let deckOwner=data;
+function go(i){
+ if(deckOwner!==data){results=highlights(data);deckOwner=data}
+ const deck=results.deck,pos=deck.indexOf(i);
+ if(i!==0&&pos<0)return;
+ if(current!==i&&!media.matches)freeze(pos>deck.indexOf(current)?1:-1);
+ current=i;
+ if(!i||pos<=deck.indexOf(5))selected=null;
+ if(pos<deck.indexOf(9)){emojiGuess=null;emojiRevealed=false}
+ if(!i&&location.hash==='#demo')clearRoute();
+ if(isDemo&&(badgePaths.includes(location.hash.slice(1))||['#result','#bingo','#bingo/play'].includes(location.hash))){
+  if(typeof i==='string'||i===11)history.replaceState(null,'','#'+(i===11?'result':i));
+  else clearRoute()
+ }
  started=performance.now();elapsed=0;buildUI();drawNow()
 }
-function step(d){if(current===11&&d>0||!current)return;if(current===9&&d>0&&guessing())return revealEmoji(null);go(current+d)}
+function step(d){
+ if(!current||current===11&&d>0)return;
+ if(current===9&&d>0&&guessing())return revealEmoji(null);
+ go(results.deck[results.deck.indexOf(current)+d]??0)
+}
 prev.onclick=()=>step(-1);next.onclick=()=>step(1);
 let down=null,swiped=false;
 ui.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];swiped=false});
@@ -1601,7 +1603,11 @@ ui.addEventListener('click',e=>{
  if(swiped&&e.detail){e.stopPropagation();e.preventDefault();swiped=false;return}
  if(e.target!==ui||!current)return;
  const r=ui.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
- if(y<.048){go(min(11,max(1,1+Math.floor((x-.057)*13.03))));return}
+ if(y<.048){
+  const deck=results.deck;
+  go(deck[min(deck.length-1,max(0,Math.floor((x*W-26)*deck.length/398)))]);
+  return
+ }
  if(current===11&&x>.32)return;
  step(x<.33?-1:1)
 },true);
@@ -1622,7 +1628,7 @@ function routePreview(initial=false){
  const result=id==='result'||idx>=0||isBingo;
  previous=null;
  if(id==='demo'||result){data=normalize(demo);isDemo=true;poster=2}
- go(result?11:id==='demo'?1:0,isBingo?2:idx>=0?1:0,max(0,idx));
+ go(isBingo?'bingo':idx>=0?id:id==='result'?11:id==='demo'?1:0);
  if(still)return;
  if(id==='muse'||id==='prompt')clearRoute();
  if(id==='json')openInput();

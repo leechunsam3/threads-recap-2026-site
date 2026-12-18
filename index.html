@@ -18,7 +18,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #69faff}
 #ui>*{position:absolute;display:block;border-radius:999px}
 #ui>.hit:hover{background:#fff1}
 #ui>.hit:active{background:#fbba902a}
-#ui>.creator-profile{top:92.25%;bottom:0;left:22%;width:56%;outline-offset:-5px}
+#ui>.creator-profile{top:92.25%;bottom:0;left:18%;width:64%;outline-offset:-5px}
 nav{position:absolute;inset:0;pointer-events:none}
 nav button{height:48px;width:48px;border-radius:50%;background:#ebdeff0d;pointer-events:auto;position:absolute;top:50%;display:grid;place-items:center;transition:background .2s,transform .2s}
 nav button:hover{background:#ffffff21;transform:scale(1.08)}
@@ -691,19 +691,19 @@ function kind(t,m){
  note(t,data.timed?'주로 '+data.hour+'에 썼어.':'게시 시각은 확인되지 않았어.',data.replies===null?'답글 수는 확인되지 않았어.':'내가 쓴 글 중 답글은 '+percentage())
 }
 function disabled(j){return j===0&&!data.win?.text||j===1&&!data.reply?.text}
-const profileLabel='춘삼이 응원하기';
+const profileLabel='팔로우로 춘삼이 응원하기';
 const signatureThread=new Path2D(
- 'M24 770 C65 754 104 788 136 771 C164 756 149 746 140 764 C137 747 121 757 136 771 Q142 776 154 768 '+
- 'M310 769 C337 757 374 779 426 764'
+ 'M20 770 C54 756 80 788 111 771 C139 756 124 746 115 764 C112 747 96 757 111 771 Q117 776 129 768 '+
+ 'M335 769 C362 757 385 777 430 764'
 );
 function creatorSignature(m){
  const hover=over==='creator';
  const silkColor=ctx.createLinearGradient(20,0,430,0);
  silkColor.addColorStop(0,'#beadff00');
- silkColor.addColorStop(.19,'#cd95f19e');
- silkColor.addColorStop(.28,'#ff91ba');
- silkColor.addColorStop(.33,'#ffdeb7');
- silkColor.addColorStop(.73,'#ffc4a1');
+ silkColor.addColorStop(.16,'#cd95f19e');
+ silkColor.addColorStop(.22,'#ff91ba');
+ silkColor.addColorStop(.27,'#ffdeb7');
+ silkColor.addColorStop(.77,'#ffc4a1');
  silkColor.addColorStop(.87,'#daa2da88');
  silkColor.addColorStop(1,'#beadff00');
  ctx.strokeStyle=silkColor;
@@ -711,10 +711,10 @@ function creatorSignature(m){
  ctx.shadowColor='#ff819a88';
  ctx.shadowBlur=hover?10:5;
  ctx.stroke(signatureThread);
- spark(329,765,hover?7:5,m,pearl);
+ spark(354,765,hover?7:5,m,pearl);
  ctx.shadowBlur=0;
- mid(profileLabel,773,17,hover?pearl:'#ded8e5',710);
- ctx.translate(292,767);
+ mid(profileLabel,773,16,hover?pearl:'#ded8e5',690);
+ ctx.translate(319,767);
  ctx.scale(.61,.61);
  arrow(0,0,hover?pearl:muted,-PI/4)
 }

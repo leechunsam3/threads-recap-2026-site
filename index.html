@@ -63,7 +63,7 @@ dialog p{white-space:pre-line;color:#c9c8d2;line-height:1.57;font-size:16px;marg
 dialog a,#extra,#sample,#selectPrompt,#repair{font-size:16px;display:inline-flex;align-items:center;color:#ffba92;font-weight:770;min-height:44px;padding:0;text-decoration:none}
 #connection summary{color:#ffbc99}
 #connection #entry{margin-top:6px}
-#outbound{display:flex;justify-content:center;align-items:center;background:#fff8f1;color:#100f13;width:100%;font-size:18px;font-weight:850;border-radius:28px;min-height:54px;margin-bottom:10px}
+#original,#outbound{display:flex;justify-content:center;align-items:center;background:#fff8f1;color:#100f13;width:100%;font-size:18px;font-weight:850;border-radius:28px;min-height:54px;margin-bottom:10px}
 #outbound:not([hidden])+#primary{background:#ffffff0b;color:#fff8f1;border:1px solid #ffffff48;font-size:16px;min-height:48px}
 #primary.copy,#recopy,.copied{display:flex;gap:10px;align-items:center;justify-content:center}
 #primary.copy::before,#recopy::before{content:"";width:13px;height:15px;box-sizing:border-box;border:1.8px solid currentColor;box-shadow:-4px -4px 0 -1px #fff8f1,-4px -4px 0 0 currentColor;border-radius:3px;transform:translate(1px,2px)}
@@ -176,6 +176,29 @@ dialog a::after,#primary.nextStep::after{content:"";display:inline-block;backgro
 #drawer[data-view=connect] h2{font-size:clamp(20px,5.8vw,26px)}
 #drawer[data-view=guide] h2,#drawer[data-view=cards] h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #drawer[data-view=guide] #content{padding-top:5px}
+
+#drawer[data-view=post]{margin:auto auto max(12px,3dvh);background:linear-gradient(155deg,#242029,#111115 75%);border-color:#ffffff38}
+#drawer[data-view=post]::backdrop{background:#0505099c;backdrop-filter:blur(5px)}
+#drawer[data-view=post] #guideName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#ded8e5}
+#drawer[data-view=post] #content{padding-top:4px}
+#drawer[data-view=post] #heading{font-size:clamp(21px,5.5vw,24px);line-height:1.42;letter-spacing:-.025em;white-space:pre-line}
+#drawer[data-view=post] #desc{font-weight:720;color:#ffb88d}
+#drawer[data-view=post] #primary{display:none}
+#original{margin:0;min-height:52px}
+#original::after{margin-left:5px}
+@media(max-width:420px){
+ #drawer[data-view=post] header{padding-inline:8px}
+}
+@media(max-width:700px){
+ #drawer[data-view=post]{width:100%;max-width:480px;margin-bottom:0;border-radius:27px 27px 0 0;border-bottom:none}
+ #drawer[data-view=post] footer{padding-block:16px max(18px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+ #drawer[open][data-view=post]{animation:postRise .38s cubic-bezier(.18,.88,.25,1) both}
+ #drawer[open][data-view=post]::backdrop{animation:postDim .23s ease-out both}
+}
+@keyframes postRise{from{transform:translateY(calc(100% + 4dvh))}}
+@keyframes postDim{from{opacity:0}}
 </style>
 <body>
 <main aria-label="2026 스레드 결산">
@@ -229,7 +252,7 @@ dialog a::after,#primary.nextStep::after{content:"";display:inline-block;backgro
  <details id="help"><summary></summary><p id="helpBody"></p><a href="https://www.meta.com/ko-kr/help/superintelligence/1687253048996149/" target="_blank" rel="noopener noreferrer">Meta 연결 안내</a></details>
  </section>
  </div>
- <footer><a id="outbound" target="_blank" rel="noopener noreferrer" href="https://muse.ai/chat" hidden>Muse 채팅 열기</a><button id="primary"></button><button id="extra"></button></footer>
+ <footer><a id="original" target="_blank" rel="noopener noreferrer" hidden>Threads에서 보기</a><a id="outbound" target="_blank" rel="noopener noreferrer" href="https://muse.ai/chat" hidden>Muse 채팅 열기</a><button id="primary"></button><button id="extra"></button></footer>
  </div></dialog>
 
 <script>const glyph=new Path2D('M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z');
@@ -637,19 +660,6 @@ function recordLine(j){
  return (d.views>0&&recordLine(3))||recordLine(4)||(d.win?.likes?posts+'  ·  최고 좋아요 '+fmt(d.win.likes)+'개':posts)
 }
 const srTitles=()=>['Threads Recap 2026',data.handle,'원글 '+data.n+'편. 최장 '+data.streak+'일 연속',data.timed?'가장 많이 쓴 시간 '+data.hour:'시각 미확인','원글 조회 '+(data.views??'미확인'),'어떤 글이 좋아요 1위일까?',data.win?headline(data.win,'원글')+' 좋아요 '+data.win.likes:'좋아요 기록 없음','내가 쓴 답글 '+replyCountLabel()+' 비중 '+percentage(),data.reply?headline(data.reply,'내 답글')+' 조회 '+data.reply.views:'답글 조회 기록 없음',data.emoji.map(e=>e.join(' ')).join(', ')||'이모지 없음',data.title,data.nickname];
-const method=[
- '한국 시간 기준으로 확인한 2026년 기록이에요.',
- '원글을 쓴 날짜가 연달아 이어지는 최장 기간이에요. 하루에 여러 편을 올려도 하루로 세요. 이어 쓴 글은 첫 글만 셌어요.',
- '원글을 올린 시각을 한국 시간으로 한 시간씩 나눴어요. 최댓값이 같으면 이른 시각을 표시해요. 요일은 일요일부터 비교해요.',
- '수집일에 조회 수를 확인할 수 있었던 원글의 누적 조회를 더했어요. 답글과 이어 쓴 글은 제외했어요. 같은 사람이 여러 번 볼 수 있어요.',
- '좋아요가 확인된 원글 중 상위 세 편에서 골라요. 동점이면 가장 많은 좋아요를 받은 후보가 모두 정답이에요.',
- '게시물에 표시된 좋아요 수로 순위를 매겼어요. 동점일 때는 글 코드 순으로 한 편을 보여줘요.',
- '내가 쓴 일반 답글 수 ÷ (원글 수 + 내가 쓴 일반 답글 수). 내가 이어 쓴 글은 제외해요. 받은 답글 수는 세지 않아요.',
- '내가 쓴 일반 답글 중 조회 수가 표시된 것만 비교해요. 나의 원글에 따로 쓴 답글도 포함합니다. 동점이면 글 코드 순으로 한 편을 보여줘요.',
- '원글 본문의 이모지 등장 횟수예요. 한 글에 여러 번 쓰면 그만큼 더하고 피부색이나 결합 이모지는 한 묶음으로 세요.',
- '가장 자주 올린 한 시간으로 새벽(0~5시), 오전(6~11시), 오후(12~17시), 저녁(18~23시)을 나눠요. 답글 비중이 60% 이상이면 답글파, 40% 이하면 원글파, 그 사이는 균형파예요. 반올림 전 비율을 써요. 결산용 분류입니다.',
- '공유할 기록 한 가지를 선택해요. 활동 기록을 고르면 본문이 빠져요. 저장한 이미지에는 계정명이 들어갑니다.'
-];
 
 // The trails and their satellites share a tilted orbit. Draw its far side first.
 function orbitPoint(angle,tilt){
@@ -742,8 +752,7 @@ function header(i,save){
  bold('2026',421,i?69:54,18,{...right,c:white,ls:-.03});
  if(!i)return;
  if(data.sampled)mid(data.scope+' 기준',68,16,muted,690);
- if(i!==1)label(data.handle,29,764,16,white,'left',240);
- label('집계 기준',394,764,16,muted,'right');ring(410,758,8,white);txt('i',410,763,13,{c:black})
+ if(i!==1)mid(data.handle,764,16,muted,720)
 }
 function heading(t,s){enter(t,.03,()=>mid(s,163,32,pearl,890,393),16)}
 function note(t,a){enter(t,.35,()=>mid(a,645,25,white,840),23)}
@@ -871,16 +880,32 @@ function quiz(t,m){
  strand(t,m,563,.61,.32);
 
 }
+const postLink=p=>p&&!/^\d+$/.test(p.id)?'https://www.threads.com/'+data.handle+'/post/'+p.id:null;
+// Keep the icon and label centered together, including when font metrics differ.
+function actionLabel(text,cx,cy,size,color,iconFirst,drawIcon){
+ ctx.save();
+ ctx.font='850 '+size+'px S, sans-serif';
+ if('letterSpacing' in ctx)ctx.letterSpacing=(-.034*size)+'px';
+ const w=ctx.measureText(text).width,gap=8,dir=iconFirst?1:-1;
+ const y=cy+(ctx.measureText('가').actualBoundingBoxAscent-ctx.measureText('가').actualBoundingBoxDescent)/2;
+ txt(text,cx+dir*(size+gap)/2,y,size,{c:color});
+ ctx.translate(cx-dir*(w+gap)/2,cy);
+ ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
+ drawIcon();ctx.restore()
+}
 function linkButton(r,y,details=false){
- const link=r&&!/^\d+$/.test(r.id);
+ const link=postLink(r);
  if(details){
   const x=link?33:136;
-  box(x,y,178,49,29,pearl);txt('사진과 반응 보기',x+89,y+32,18,{c:black})
+  box(x,y,178,52,26,pearl);txt('사진과 반응 보기',x+89,y+33,18,{c:black})
  }
  if(!link)return;
- const x=details?239:136;
- box(x,y,178,49,29,details?'#ffffff12':pearl,'#ffffff55',1);
- txt('원문 보기',x+75,y+32,18,{c:details?white:black});arrow(x+142,y+24,details?white:black,-PI/4)
+ const x=details?239:136,c=details?white:black;
+ box(x,y,178,52,26,details?'#ffffff12':pearl,'#ffffff55',1);
+ actionLabel('원문 보기',x+89,y+26,18,c,false,()=>{
+  if(!r.text)return arrow(0,0,c,-PI/4,.9);
+  ctx.beginPath();ctx.moveTo(-6,3);ctx.lineTo(0,-3);ctx.lineTo(6,3);ctx.stroke()
+ })
 }
 function hit(t,m){
  const winnerTitle='좋아요 1위';
@@ -1010,6 +1035,10 @@ function shareHeader(save=true){
   label(handleBy,423,762,15,muted,'right')
  }else if(data.sampled)mid(data.scope,589,15,muted,650)
 }
+function finalActions(){
+ const replay={id:'replay',label:'다시 보기',x:hasAlternatives?293:225};
+ return hasAlternatives?[{id:'cards',label:'카드 바꾸기',x:157},replay]:[replay]
+}
 function posterCard(t,m,save){
  const d=data,v=poster===0?d.win:poster===1?d.reply:null;
  pageBase(m);
@@ -1029,9 +1058,13 @@ function posterCard(t,m,save){
  }
  enter(t,0,()=>shareHeader(save));
  if(!save)enter(t,.45,()=>{
-  box(32,627,386,62,34,pearl);txt('이미지 저장',242,666,21,{c:black,weight:870});arrow(173,653,black,PI/2,.84);line(164,666,182,666,black,2);
-  if(!hasAlternatives)mid('다시 보기',721,18);
-  else{label('카드 바꾸기',195,721,18,white,'right');line(225,705,225,723,'#ffffff46');label('다시 보기',255,721,18,white)}
+  box(32,627,386,62,34,pearl);
+  actionLabel('이미지 저장',225,658,21,black,true,()=>{
+   arrow(0,-2,black,PI/2,.79);
+   ctx.beginPath();ctx.moveTo(-8,9);ctx.lineTo(8,9);ctx.stroke()
+  });
+  if(hasAlternatives)line(225,707,225,723,'#ffffff46');
+  for(const {id,label,x} of finalActions())txt(label,x,721,18,{c:over===id?tangerine:white,weight:760})
  })
 }
 const scenes=[home,cover,calendar,clock,views,quiz,hit,replies,topReply,emoji,null,posterCard];
@@ -1242,7 +1275,7 @@ function artStep(k){
 }
 function view(which,title,desc,owner){
  screen++;drawer.dataset.view=which;
- for(const key of ['visual','progress','account','form','outbound','recopy','waitNote','connection','cards','extra','help','repair','promptBox'])el(key).hidden=true;
+ for(const key of ['visual','progress','account','form','original','outbound','recopy','waitNote','connection','cards','extra','help','repair','promptBox'])el(key).hidden=true;
  el('primary').className='';el('heading').className='';
  el('promptBox').querySelector('summary').textContent='요청문 전체 보기';
  el('promptBox').open=false;el('guideName').textContent=owner;el('err').textContent='';
@@ -1250,7 +1283,12 @@ function view(which,title,desc,owner){
  if(!drawer.open)drawer.showModal();
 
  el('heading').focus({preventScroll:true});el('scroll').scrollTop=0;
- if(!media.matches)el('content').animate([{transform:'translateY(9px)',opacity:.35},{transform:'none',opacity:1}],{duration:250,easing:'ease-out'})
+ if(which!=='post'&&!media.matches)el('content').animate([{transform:'translateY(9px)',opacity:.35},{transform:'none',opacity:1}],{duration:250,easing:'ease-out'})
+}
+function showPost(post,url){
+ const metric=post===data.reply?'조회 '+fmt(post.views)+'회':'좋아요 '+fmt(post.likes)+'개';
+ view('post',post.text,metric,data.handle);
+ el('original').href=url;el('original').hidden=false
 }
 function sheet(title,body){view('basis',title,body,'Threads Recap');nextButton('확인',()=>drawer.close())}
 function fail(s){
@@ -1472,6 +1510,11 @@ function frame(n){
  if(!document.hidden&&!drawer.open&&!media.matches&&n-last>=1000/(elapsed<1.45?60:30)-1.5){elapsed=(n-started)*.001;drawNow();last=n}
  requestAnimationFrame(frame)
 }
+function setOver(id){
+ if(over===id)return;
+ over=id;
+ if(media.matches)drawNow()
+}
 function buildUI(){
  ui.replaceChildren();over=-1;const i=current;
  prev.hidden=!i;next.hidden=i===11||!i;
@@ -1486,7 +1529,7 @@ function buildUI(){
  function button(label,x,y,w,h,fn,id=-1,hit=true){
   let b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.className=hit?'hit':'';
   Object.assign(b.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
-  b.onclick=fn;b.onpointerenter=()=>{over=id};b.onpointerleave=()=>{over=-1};ui.appendChild(b);return b
+  b.onclick=fn;b.onpointerenter=()=>setOver(id);b.onpointerleave=()=>setOver(-1);ui.appendChild(b);return b
  }
  if(!i){
   button('Muse로 시작하기',32,515,386,68,startGuide);
@@ -1502,36 +1545,29 @@ function buildUI(){
  }
  if(i===6||i===8){
   let p=i===6?data.win:data.reply;
-  const link=p&&!/^\d+$/.test(p.id),details=i===6&&hasDetails();
-  if(details)button('사진과 반응 보기',link?33:136,647,178,53,()=>sheet('인기 글의 사진과 반응',detailsText()));
+  const link=postLink(p),details=i===6&&hasDetails();
+  if(details)button('사진과 반응 보기',link?33:136,647,178,52,()=>sheet('인기 글의 사진과 반응',detailsText()));
   if(link){
-   const a=document.createElement('a');
-   a.className='hit';a.setAttribute('aria-label','Threads 원문 열기');
-   a.href='https://www.threads.com/'+data.handle+'/post/'+p.id;
-   a.target='_blank';a.rel='noopener noreferrer';
-   Object.assign(a.style,{left:(details?239:136)/W*100+'%',top:647/H*100+'%',width:178/W*100+'%',height:53/H*100+'%'});
-   ui.append(a)
+   const x=details?239:136;
+   if(p.text){
+    button('원문 보기',x,647,178,52,()=>showPost(p,link)).setAttribute('aria-haspopup','dialog')
+   }else{
+    const a=document.createElement('a');
+    a.className='hit';a.setAttribute('aria-label','Threads 원문 열기');
+    a.href=link;a.target='_blank';a.rel='noopener noreferrer';
+    Object.assign(a.style,{left:x/W*100+'%',top:647/H*100+'%',width:178/W*100+'%',height:52/H*100+'%'});
+    ui.append(a)
+   }
   }
  }
  if(i===11){
   button('이미지 저장',32,627,386,62,download);
-  if(hasAlternatives)button('카드 바꾸기',30,689,184,49,posterOptions);
-  button('다시 보기',hasAlternatives?233:134,689,182,49,()=>go(1));
+  for(const {id,label,x} of finalActions()){
+   button(label,x-65,689,130,49,id==='cards'?posterOptions:()=>go(1),id,false)
+  }
   addCreatorLink();
- }else{
-  if(i==='bingo')bingoControls(button);
-  button('집계 기준',301,730,148,68,()=>showMethod(i));
- }
+ }else if(i==='bingo')bingoControls(button);
  button('첫 화면',18,32,59,58,()=>go(0))
-}
-function showMethod(i){
- const basis=data.sampled?'한 달에 최대 12건씩 고른 '+data.scope+'으로 계산했어요. 건수와 순위, 연속 기록은 이 안에서만 비교해요.\n\n':'';
- const detail=i===7?recordLine(2)+'\n\n'+method[6]:i==='bingo'?'가로, 세로, 대각선으로 세 칸이 이어지면 한 줄이야. 칸을 누르면 기록이 보여.\n\n✓ 해당   ○ 해당 없음   － 미확인':method[i-1];
- const source=[data.asOf+' 수집',data.scope||(data.partial?'확인한 범위만 집계':''),isDemo?'예시':''].filter(Boolean).join(' · ')+(data.limited?'\n조회 제한으로 멈춘 시점까지 확인한 기록이에요.':'');
- const bounds=data.replyUncertain&&[7,8,10].includes(i)?
-  '\n\n일반 답글과 이어쓰기를 구분할 수 없는 글이 '+fmt(data.replyUncertain)+'개예요. '+(data.ratio===null?'일반 답글 수는 미확인으로 뒀어요.':
-  '확인한 '+fmt(data.replies)+'개부터 최대 '+fmt(data.replies+data.replyUncertain)+'개까지 계산해 양쪽의 유형이 같을 때만 표시해요. 비중은 반올림했어요.'):'';
- sheet('이 장의 집계 기준',basis+detail+bounds+'\n\n'+data.from+' ~ '+data.through+' (KST)\n'+source)
 }
 function addCreatorLink(){
  const profile=document.createElement('a');

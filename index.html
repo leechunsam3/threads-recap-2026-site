@@ -77,7 +77,7 @@ dialog a,#extra,#sample,#selectPrompt,#repair{font-size:16px;display:inline-flex
 #drawer[data-view=send] #help{clear:both;margin-top:3px}
 #recopy{font-size:14px;font-weight:700;min-height:44px;color:#dad8e3;padding:0}
 #waitNote{margin-top:12px;border-left:2px solid #ffb58b99;color:#bfbdc8;font-size:14px;line-height:1.5;padding-left:11px}
-#waitNote b{font-weight:720;color:#fef6f1}
+
 #guideName{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 dialog footer{padding:15px 26px max(20px,env(safe-area-inset-bottom));text-align:center;flex-shrink:0}
 #primary{background:#fff8f1;color:#100f13;width:100%;font-size:18px;font-weight:850;border-radius:28px;min-height:56px}
@@ -172,6 +172,10 @@ dialog a::after,#primary.nextStep::after{content:"";display:inline-block;backgro
 @media(max-height:660px){#drawer[data-view=send] #visual{height:112px}#drawer[data-view=input] #visual{height:76px}
 #drawer[data-view=input] #art{scale:.88}#art .stack{scale:.85}#waitNote{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#drawer *{animation:none!important;transition:none!important}}
+
+#drawer[data-view=connect] h2{font-size:clamp(20px,5.8vw,26px)}
+#drawer[data-view=guide] h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#drawer[data-view=guide] #content{padding-top:5px}
 </style>
 <body>
 <main aria-label="2026 스레드 결산">
@@ -196,7 +200,7 @@ dialog a::after,#primary.nextStep::after{content:"";display:inline-block;backgro
   <a href="https://muse.ai/chat" target="_blank" rel="noopener noreferrer">Muse 로그인</a>
   <a href="https://accountscenter.instagram.com/profiles/" target="_blank" rel="noopener noreferrer">계정 센터</a>
  </div>
- <aside id="waitNote" hidden>오래 걸리면 나중에 첫 화면에서 <b>답변 붙여넣기</b>를 눌러 주세요.</aside>
+ <aside id="waitNote" hidden>답변이 오래 걸릴 수 있어요.</aside>
  <details id="connection" hidden>
  <summary>계정 지정하기 (선택)</summary>
  <div id="entry">
@@ -206,11 +210,11 @@ dialog a::after,#primary.nextStep::after{content:"";display:inline-block;backgro
  </details>
  <div id="form">
  <div class="bar"><button id="pasteNow">붙여넣기</button><label class="load" for="file">JSON 파일 열기<input id="file" type="file" accept=".json,.txt,text/plain,application/json"></label></div>
- <textarea id="paste" aria-label="분석 답변" placeholder="여기에 Muse 답변을 붙여넣으세요." spellcheck="false" autocomplete="off" maxlength="55000"></textarea>
+ <textarea id="paste" aria-label="분석 답변" placeholder="답변 전체 붙여넣기" spellcheck="false" autocomplete="off" maxlength="55000"></textarea>
  <div class="bar"><label><input id="omit" type="checkbox"> 본문 숨기기</label><button id="sample">예시 넣기</button></div>
  <details id="countsHelp" hidden>
   <summary>답글 수 보완하기</summary>
-  <p>같은 기간에 내가 쓴 답글만 넣어 주세요. 받은 답글과 이어 쓴 글은 빼고, 구분이 안 되는 글은 따로 적어요.</p>
+  <p>같은 기간에 내가 쓴 답글만 세세요. 이어 쓴 글은 빼 주세요.</p>
   <div class="counts">
    <label>확인한 답글<input id="knownCount" inputmode="numeric" autocomplete="off" placeholder="개수"></label>
    <label>구분이 어려운 글<input id="unsureCount" inputmode="numeric" autocomplete="off" placeholder="없으면 0"></label>
@@ -739,9 +743,7 @@ function header(i,save){
  label('집계 기준',394,764,16,muted,'right');ring(410,758,8,white);txt('i',410,763,13,{c:black})
 }
 function heading(t,s){enter(t,.03,()=>mid(s,163,32,pearl,890,393),16)}
-function note(t,a,b){
- enter(t,.35,()=>{mid(a,633,27,white,850);mid(b,676,18,muted,640)},23)
-}
+function note(t,a){enter(t,.35,()=>mid(a,645,25,white,840),23)}
 function strand(t,m,y=510,seed=.4,h=1){
  const v=sin(m*.51+seed)*11;
  silk([[-115,y-49*h,38],[4,y-22*h+v,27],[104,y+7*h,16],[208,y+13*h-v,10],[368,y-15*h,16],[485,y-13*h+v,30],[570,y+53*h,31]],m,{wave:6,seed,hue:-.055,phase:1.11*ease((t+.16)/1.3)})
@@ -788,13 +790,12 @@ function homeActions(t,m){
 }
 function home(t,m){
  pageBase(m);sky(m,46,256);emblem(m,t,174,.88);
- enter(t,.09,()=>bold('Threads',224,365,73,{fit:368,ls:-.041,c:white,sy:1.05}));
+ enter(t,.09,()=>bold('Threads',224,381,73,{fit:368,ls:-.041,c:white,sy:1.05}));
  enter(t,.17,()=>{
   const g=ctx.createLinearGradient(-134,-45,140,-3);
   g.addColorStop(0,'#fffaf0');g.addColorStop(.35,'#ffcc9f');g.addColorStop(.66,'#ff99a8');g.addColorStop(1,'#d1b0ff');
-  ctx.transform(1,0,-.119,1,48,0);bold('Recap',223,432,78,{fit:293,ls:-.043,c:g})
+  ctx.transform(1,0,-.119,1,48,0);bold('Recap',223,448,78,{fit:293,ls:-.043,c:g})
  });
- enter(t,.23,()=>mid('올해 나는 어떤 글을 남겼을까?',480,20,'#e5e1eb',690));
  homeActions(t,m)
 }
 function cover(t,m){
@@ -807,10 +808,10 @@ function cover(t,m){
  if(f>.34)silk(orbit,m,{wave:6,seed:2.7,hue:-.07,phase:min(.756,f),start:.355});
  spark(63,201,19,m);spark(400,543,24,m);
  enter(t,.38,()=>{mid(data.handle,659,25);mid('2026. '+data.evidence,693,18,muted,650)});
- enter(t,.49,()=>{label('오른쪽을 눌러 넘겨봐',28,764,16);arrow(195+sin(m*3)*3,758,white)})
+ enter(t,.49,()=>{arrow(225+sin(m*3)*3,758,white)})
 }
 function blank(t,m,s,reason){
- pageBase(m);heading(t,s);emblem(m,t,371,.75);note(t,reason,'오른쪽을 눌러 다음 기록을 봐.')
+ pageBase(m);heading(t,s);emblem(m,t,371,.75);note(t,reason)
 }
 function calendar(t,m){
  if(!data.n)return blank(t,m,'원글 기록','이 기간에는 확인된 원글이 없어.');
@@ -824,8 +825,7 @@ function calendar(t,m){
    box(x,470-h,max(.9,w*.76),h,min(w*.22,2),c)
  }
  enter(t,.49,()=>{let keys=Object.keys(data.days).sort(),stamp=x=>x.slice(0,2)+'.'+x.slice(2);label(stamp(keys[0]),32,497,15,muted);if(n>1)label(stamp(keys.at(-1)),418,497,15,muted,'right')},10);
- if(data.sampled)note(t,fmt(data.daysCount)+'일 동안 원글 '+fmt(data.n)+'편','실제 연속 기록은 더 길 수 있어.');
- else note(t,'원글을 쓴 날은 '+fmt(data.daysCount)+'일','모두 '+fmt(data.n)+'편, 하루 최다 '+fmt(mx)+'편')
+ note(t,fmt(data.daysCount)+'일 동안 '+fmt(data.n)+'편')
 }
 function clock(t,m){
  if(!data.n||!data.timed)return blank(t,m,'주로 쓴 시간','원글을 올린 시각을 확인할 수 없어.');
@@ -847,7 +847,7 @@ function clock(t,m){
    if(j===data.peak*4&&b>.8)spark(cx+u*175,cy+v*175,11,m,tangerine)
  }
  enter(t,.24,()=>{mid(data.hour.split(' ')[0],330,22);bold(''+(data.peak%12||12),203,399,76,{c:pearl,fit:93});txt('시',267,397,40,{c:pearl})},5,.65);
- strand(t,m,558,1.1,.38);note(t,data.hour+'대에 '+fmt(h[data.peak])+'편','가장 많이 쓴 요일은 '+dayName[data.weekday]+'요일 · '+fmt(data.week[data.weekday])+'편')
+ strand(t,m,558,1.1,.38);note(t,'가장 많이 쓴 요일은 '+dayName[data.weekday]+'요일')
 }
 function views(t,m){
  if(!data.viewsN)return blank(t,m,'원글 누적 조회','조회 수가 표시된 원글이 없어.');
@@ -859,7 +859,7 @@ function views(t,m){
   ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=28;
   bold(fmt(Math.round(f*data.views)),224,407,91,{c:white,fit:398,sy:1.14});ctx.restore()
  },30,.85,1.05);
- spark(348,244,13,m);note(t,'원글 '+fmt(data.viewsN)+'편이 이렇게 읽혔어.',data.asOf.replaceAll('-','.')+' 기준  ·  이어 쓴 글과 답글 제외')
+ spark(348,244,13,m);note(t,'원글 '+fmt(data.viewsN)+'편')
 }
 function quiz(t,m){
  if(data.choices.length<2||!data.choices.every(o=>o.text))return blank(t,m,'좋아요 퀴즈','본문과 좋아요가 있는 원글이 두 편 이상 필요해.');
@@ -869,12 +869,11 @@ function quiz(t,m){
   let y=218+109*j;
   box(25,y-8,400,95,24,over===j?'#3c2732':'#1b1921',over===j?tangerine:'#ffffff35',1.2);
   ring(58,y+31,22,pearl);bold('ABC'[j],58,y+37,16,{c:black,ls:0});
-  label(data.handle,98,y+22,16,muted,'left',257);
-  label(crop(r.text,19),98,y+59,21,white,'left',284);
+  label(crop(r.text,19),94,y+47,21,white,'left',284);
   arrow(399,y+38,over===j?tangerine:muted,0,.76)
  },26));
  strand(t,m,563,.61,.32);
- enter(t,.45,()=>mid('한 편을 골라 봐!',642,26))
+
 }
 function linkButton(r,y,details=false){
  const link=r&&!/^\d+$/.test(r.id);
@@ -894,7 +893,7 @@ function hit(t,m){
  strand(t,m,429,1.2,1.6);if(postCorrect())burst(t-.25,350);
  enter(t,.09,()=>{shade(1,m*.9);place(225,342+sin(m)*5,331+18*sin(15*t)*Math.exp(-1.9*t),-.09+.042*sin(m));spark(102,247,19,m,white);spark(345,241,24,m,white)},54,.32,.68);
  enter(t,.35,f=>{bold(fmt(Math.round(data.win.likes*f)),221,351,62,{fit:181,c:white,angle:-.065});txt('좋아요',227,384,18,{c:white,angle:-.065})},4,.82,.78);
- enter(t,.53,()=>{mid(crop(headline(data.win,'나의 인기 글'),23),554,30);mid('좋아요 수가 확인된 원글 '+fmt(data.likesN)+'편 중',598,17,muted,660);linkButton(data.win,647,hasDetails())})
+ enter(t,.53,()=>{mid(crop(headline(data.win,'나의 인기 글'),23),577,30);linkButton(data.win,647,hasDetails())})
 }
 function replies(t,m){
  if(data.replies===null){
@@ -907,7 +906,6 @@ function replies(t,m){
  }
  pageBase(m);heading(t,'내가 쓴 글 중 답글은?');
  enter(t,.12,f=>bold(percentage(f),222,393,data.replyUncertain?86:144,{fit:390,c:pearl,sy:1.1}),32,.87,.9);
- if(data.replyUncertain)enter(t,.32,()=>mid('답글인지 이어쓰기인지 모르는 글이 '+fmt(data.replyUncertain)+'개야.',220,17,muted,660));
  strand(t,m,480,1.55,1.52);
  enter(t,.4,()=>{label('원글',34,592,22);bold(fmt(data.n),413,595,35,{...right,fit:232,c:white});line(34,623,416,623,'#ffffff42');label('내 답글',34,677,22,tangerine);bold((data.replyUncertain?'최소 ':'')+fmt(data.replies),413,680,35,{...right,fit:232,c:tangerine})})
 }
@@ -924,9 +922,9 @@ function topReply(t,m){
    else for(let i=-1;i<=1;i++)ring(225+43*i,y+6*sin(m*3-i),12,black);
    spark(349,243,21,m);spark(83,459,15,m)
   },38,.72);
-  const line1=multiple>=2?'원글 한 편당 답글이 '+fmt(multiple)+'개 이상!':
-   data.replies?'원글과 답글을 합치면 '+(data.replyUncertain?'최소 ':'')+fmt(data.n+data.replies)+'개':data.replies===0?'이번엔 원글로만 이야기했어.':'답글 조회 수가 없었어.';
-  note(t,line1,data.replies===0?'직접 쓴 일반 답글이 0개야.':data.replies?'답글 조회 수는 알 수 없었어.':'다음은 내가 자주 쓴 이모지야.');
+  const line1=multiple>=2?'원글 한 편당 답글 '+fmt(multiple)+'개 이상!':
+   data.replies?'원글과 답글을 합치면 '+(data.replyUncertain?'최소 ':'')+fmt(data.n+data.replies)+'개':data.replies===0?'내가 쓴 답글 0개':'조회 수 미확인';
+  note(t,line1);
   return
  }
  pageBase(m);heading(t,'내 답글 중 조회 수 1위');
@@ -939,7 +937,7 @@ function topReply(t,m){
   if(a.length>j){let k=a.slice(10,20).lastIndexOf(' ');if(k>=0)j=k+10}
   label(a.slice(0,j).join(''),52,479,23,pearl,'left',344);label(crop(a.slice(j).join('').trim(),18),52,512,23,pearl,'left',344)
  },38,.85);
- enter(t,.54,()=>{mid('조회 수가 확인된 내 답글 '+fmt(data.replyViewsN)+'개 중',596,17,muted,660);linkButton(data.reply,647)})
+ enter(t,.54,()=>{linkButton(data.reply,647)})
 }
 
 // Both rounds use the current account only. Tied leaders all count.
@@ -972,7 +970,7 @@ function emojiQuiz(t,m){
   bold('ABC'[i],x,y+56,14,{c:muted})
  },48,.68));
  spark(80,245,16,m);spark(378,473,13,m);
- enter(t,.34,()=>{mid('딱 하나만 골라 봐!',567,21,muted);box(136,618,178,52,26,'#ffffff0c','#ffffff49');mid('정답 바로 보기',651,18)})
+ enter(t,.34,()=>{box(136,618,178,52,26,'#ffffff0c','#ffffff49');mid('정답 바로 보기',651,18)})
 }
 function emoji(t,m){
  if(guessing())return emojiQuiz(t,m);
@@ -1005,11 +1003,10 @@ function kind(t,m){
  },41,.58,.82);
  if(score())enter(t,.45,()=>{mid(score(),567,18,tangerine,800)});
  const d=data;
- const peak=d.timed?'원글을 가장 많이 쓴 시간은 '+d.hour:'원글을 쓴 날은 '+fmt(d.daysCount)+'일';
  const hook=d.nickname!==d.title?d.nickname:
   d.streak>1?fmt(d.streak)+'일 내리 글을 썼어.':
   d.emoji.length?'내 글에 '+d.emoji[0][0]+'만 '+fmt(d.emoji[0][1])+'번!':recordLine(2);
- note(t,hook,d.ratio!==null?'답글 비중 '+percentage()+(d.timed?'  ·  원글은 주로 '+d.hour+'에 썼어.':''):peak)
+ note(t,hook)
 }
 function disabled(j){return j===0&&!data.win?.text||j===1&&!data.reply?.text}
 const profileLabel='팔로우로 춘삼이 응원하기';
@@ -1042,27 +1039,33 @@ function creatorSignature(m){
 function posterCard(t,m,save){
  const d=data,v=poster===0?d.win:poster===1?d.reply:null;
  pageBase(m);
- const y=save?277:211;
+ const y=save?277:258;
  enter(t,0,()=>{logo(28,save?38:47,35,white);label(d.handle,75,save?65:73,18,pearl,'left',245);bold('2026',420,save?65:73,17,{...right,c:white})});
- sky(m,78,save?356:240);emblem(m,t,y,save?1.03:.82);
- enter(t,.21,()=>{
-  const sub=d.nickname===d.title?'Threads Recap':'Threads Recap  ·  '+d.title;
-  mid(sub,save?470:375,d.nickname===d.title?23:19,muted,760);
-  mid(d.nickname,save?549:450,56,white,920,395)
- });
+ if(resultTab===1)badgeScene(t,m,save);
+ else if(resultTab===2)bingoScene(t,m,save);
+ else{
+  sky(m,78,save?356:240);emblem(m,t,y,save?1.03:.66);
+  enter(t,.21,()=>{
+   mid(d.nickname,save?524:446,56,white,920,395)
+  });
+  enter(t,.34,()=>{
+   if(v){
+    mid(crop(v.text,21),save?610:511,24,pearl,830,380);
+    mid(poster===0?'좋아요 '+fmt(v.likes)+'개':'내 답글 조회 '+fmt(v.views)+'회',save?650:549,19,tangerine,790)
+   }else{
+    mid(recordLine(poster),save?611:514,26,tangerine,815)
+   }
+  });
+ }
+ if(!save)tabBar();
  enter(t,.34,()=>{
-  if(v){
-   mid(crop(v.text,21),save?629:518,24,pearl,830,380);
-   mid(poster===0?'좋아요 '+fmt(v.likes)+'개':'내 답글 조회 '+fmt(v.views)+'회',save?668:554,19,tangerine,790)
-  }else{
-   mid(recordLine(poster),save?629:532,26,tangerine,815)
-  }
   if(save){label(d.evidence,27,762,15,muted);label(handleBy,423,762,15,muted,'right')}
   else mid(d.evidence,603,15,muted,650)
  });
  if(!save)enter(t,.45,()=>{
    box(32,627,386,62,34,pearl);txt('이미지 저장',242,666,21,{c:black,weight:870});arrow(173,653,black,PI/2,.84);line(164,666,182,666,black,2);
-   label('카드 바꾸기',195,721,18,white,'right');line(225,705,225,723,'#ffffff46');label('다시 보기',255,721,18,white)
+   if(!resultAction())mid('다시 보기',721,18);
+   else{label(resultAction(),195,721,18,white,'right');line(225,705,225,723,'#ffffff46');label('다시 보기',255,721,18,white)}
  })
 }
 const scenes=[home,cover,calendar,clock,views,quiz,hit,replies,topReply,emoji,kind,posterCard];
@@ -1073,30 +1076,17 @@ function paint(i,t,m,save=false){
  header(i,save);noise()
 }
 
-// Standalone previews. Never mix the demo account or bingo answers into the user's recap.
-const badgeDemo=normalize(demo);
-const badgePaths=['badges','badges/streak','badges/likes'];
-const awards=[
- {name:'본업은 답글',caption:'원글 '+fmt(badgeDemo.n)+'편 쓰는 동안 답글은 '+fmt(badgeDemo.replies)+'개!',tone:['#ffe8ff','#c59cff','#8042e8','#36147c'],symbol:new Path2D('M-55 -5C-55 -64 55 -64 55 -5C55 26 26 42 -4 39 Q-20 52 -40 53 Q-32 42 -32 31 Q-55 18 -55 -5Z')},
- {name:'개근상',caption:fmt(badgeDemo.streak)+'일 연속, 하루도 안 빼고 글을 썼어.',tone:['#fffada','#ffcb4a','#ff681d','#a81708'],symbol:new Path2D('M-6 -60 Q30 -39 25 -10 Q36 -15 38 -27 C83 57 -37 88 -47 22 Q-54 1 -34 -20 Q-31 -3 -24 0 Q-6 -22 -6 -60Z')},
- {name:'하트 수집가',caption:'글 한 편에 좋아요가 '+fmt(badgeDemo.win.likes)+'개나 달렸어.',tone:['#fff1eb','#ff9bba','#f82260','#880930'],symbol:new Path2D('M0 -26 C-37 -82 -105 -5 0 53 C105 -5 37 -82 0 -26Z')}
+const designs=[
+ {tone:['#ffe8ff','#c59cff','#8042e8','#36147c'],symbol:new Path2D('M-55 -5C-55 -64 55 -64 55 -5C55 26 26 42 -4 39 Q-20 52 -40 53 Q-32 42 -32 31 Q-55 18 -55 -5Z')},
+ {tone:['#fffada','#ffcb4a','#ff681d','#a81708'],symbol:new Path2D('M-6 -60 Q30 -39 25 -10 Q36 -15 38 -27 C83 57 -37 88 -47 22 Q-54 1 -34 -20 Q-31 -3 -24 0 Q-6 -22 -6 -60Z')},
+ {tone:['#fff1eb','#ff9bba','#f82260','#880930'],symbol:new Path2D('M0 -26 C-37 -82 -105 -5 0 53 C105 -5 37 -82 0 -26Z')}
 ];
-const habits=['올리고\n오타 발견','딱 5분이\n한 시간 됨','좋아요 두 번\n눌러서 취소','글보다\n답글이 김','알림 없는데\n새로고침','답글 쓰다가\n새 글 씀','쓰다 보니\n500자 초과','저장해 놓고\n안 봄','잘 자라 해놓고\n또 나타남'];
 const triples=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const completed=marks=>triples.filter(line=>line.every(i=>marks.has(i)));
-let bonus='',award=0,playing=false,burstAt=-10;
-const sampleMarks=new Set([0,2,3,4,5]),myMarks=new Set();
-let marks=sampleMarks;
-function setBonus(id){
- bonus='';
- if(badgePaths.includes(id)){
-  award=badgePaths.indexOf(id);bonus='badges'
- }else if(id==='bingo'||id==='bingo/play'){
-  playing=id==='bingo/play';marks=playing?myMarks:sampleMarks;bonus='bingo'
- }
- burstAt=-10
-}
-const seals=awards.map((_,idx)=>{
+const resultTabs=['대표 카드','내 배지','빙고'];
+const badgePaths=['badges','badges/streak','badges/likes'];
+let resultTab=0,award=0;
+const seals=designs.map((_,idx)=>{
  const shape=new Path2D();
  for(let j=0;j<=360;j++){
   const a=j*PI/180,r=97+4*cos([14,10,8][idx]*a);
@@ -1105,7 +1095,7 @@ const seals=awards.map((_,idx)=>{
  shape.closePath();return shape
 });
 function medal(i,x,y,size,m){
- const {symbol,tone}=awards[i],edge=seals[i];
+ const {symbol,tone}=designs[i],edge=seals[i];
  ctx.save();ctx.translate(x,y);ctx.scale(size,size);ctx.rotate(-.14+.09*sin(m));
  const gradient=(colors,w,h)=>{
   const g=ctx.createLinearGradient(-w,-h,w,h);
@@ -1133,99 +1123,125 @@ function medal(i,x,y,size,m){
  ctx.translate(shine,0);ctx.fillStyle=gradient(['#fff0','#ffffff64','#fff0'],35,12);ctx.fillRect(-110,-110,220,220);
  ctx.restore()
 }
-function badgeScene(t,m){
- const a=awards[award];
- mid(badgeDemo.handle,176,19,muted);
- bloom(225,332,202,a.tone[2]+'45');
- strand(t,m,354,1.5,2.9);
+// Only use observations in the current v2 result. Never look at quiz choices or previous runs.
+function highlights(d){
+ const awards=[],add=(style,name,caption)=>awards.push({style,name,caption});
+ const dayMax=Math.max(0,...d.counts),weekDays=d.week.filter(Boolean).length;
+ const r=d.replies,n=d.n,likes=d.win?.likes,replyViews=d.reply?.views;
+ const [emoji,times]=d.emoji[0]||['',0];
+ const extras=d.replyUncertain?'최소 ':'';
+ if(r>=5&&d.ratio>.5)add(0,'답글란에 입주','답글 '+extras+fmt(r)+'개');
+ else if(n>=5&&d.upper!==null&&d.upper<=.25)add(0,'원글이 본캐','원글 '+fmt(n)+'편');
+ else if(r&&n===r&&!d.replyUncertain)add(0,'정확히 반반','원글 '+fmt(n)+'편  ·  답글 '+fmt(r)+'개');
+ else if(r&&n)add(0,'쓰고 또 답하고','원글 '+fmt(n)+'편  ·  답글 '+extras+fmt(r)+'개');
+ else if(r)add(0,'답글로 출석','답글 '+extras+fmt(r)+'개');
+ if(d.streak>=7)add(1,'휴재가 뭐야?',fmt(d.streak)+'일 연속 연재');
+ else if(dayMax>=3)add(1,'키보드 과열','하루에만 '+fmt(dayMax)+'편');
+ else if(d.streak>=2)add(1,'다음 화 있음',fmt(d.streak)+'일 연속 연재');
+ else if(d.timed&&d.peak<=5)add(1,'새벽반 반장',d.hour+'에 '+fmt(d.hours[d.peak])+'편');
+ else if(n&&!awards.length)add(1,n>1?'틈틈이 연재':'오늘의 한 편','원글 '+fmt(n)+'편');
+ if(replyViews>=100000)add(2,'답글이 터졌다','답글 하나로 조회 '+fmt(replyViews)+'회');
+ else if(likes>=100)add(2,'하트 한 트럭','글 하나에 하트 '+fmt(likes)+'개');
+ else if(times>=3)add(2,'거의 내 서명',emoji+'  ×  '+fmt(times));
+ else if(likes>0)add(2,'하트가 왔어','한 편에 하트 '+fmt(likes)+'개');
+ else if(d.views>0)add(2,'누가 봤을까','원글 조회 '+fmt(d.views)+'회');
+ const cells=[];
+ function cell(name,test,why){cells.push({name,test,why:test===null?'이 기록은 확인할 수 없었어.':why})}
+ const hourTotal=(a,b)=>d.timed?sum(d.hours.slice(a,b)):null;
+ const dawn=hourTotal(0,6),late=hourTotal(23,24),weekend=d.week[0]+d.week[6];
+ cell('새벽반\n출석',dawn===null?null:dawn>0,'밤 12시부터 아침 6시 전까지 쓴 글이 '+fmt(dawn)+'편이야.');
+ cell('답글 하나로\n조회 10만',replyViews===undefined?null:replyViews>=100000,'내 답글 최고 조회 수는 '+fmt(replyViews)+'회야.');
+ cell('하루에만\n글 10편',dayMax>=10,'하루에 가장 많이 쓴 글은 '+fmt(dayMax)+'편이야.');
+ cell('글보다\n답글이 많아',r===null||r<=n&&r+d.replyUncertain>n?null:r>n,'원글 '+fmt(n)+'편, 답글 '+extras+fmt(r)+'개야.');
+ cell('또 썼네,\n그 이모지',times>=3,'같은 이모지를 세 번 이상 썼을 때야.'+(times?' 내 글에는 '+emoji+'가 '+fmt(times)+'번 나왔어.':''));
+ cell('글 하나에\n하트 100개',likes===undefined?null:likes>=100,'하트를 가장 많이 받은 글에 '+fmt(likes)+'개가 달렸어.');
+ cell('주말에 더\n말이 많아',weekend*2>n,'평일엔 '+fmt(n-weekend)+'편, 주말엔 '+fmt(weekend)+'편이야.');
+ cell('월화수목\n금토글',weekDays===7,'일곱 요일 중 '+weekDays+'일에 글을 썼어.');
+ cell('밤 11시\n마감반',late===null?null:late>0,'밤 11시부터 자정 전까지 쓴 글이 '+fmt(late)+'편이야.');
+ const marks=new Set(cells.flatMap((c,i)=>c.test?[i]:[])),wins=completed(marks);
+ return {awards,cells,wins,inLine:new Set(wins.flat()),count:marks.size}
+}
+let results=highlights(data);
+function badgeScene(t,m,save){
+ const a=results.awards[award],tone=designs[a.style].tone;
+ const solo=save||results.awards.length===1,y=solo?311:275;
+ bloom(225,y,202,tone[2]+'45');
+ strand(t,m,y+19,1.5,2.9);
+
  enter(t,0,f=>{
-  medal(award,225,335+4*sin(m),1.19+.07*sin(f*PI),m);
-  spark(136,251,18,m);spark(324,402,14,m+2);spark(359,276,6,m)
+  medal(a.style,225,y+4*sin(m),(solo?1.25:.92)+.07*sin(f*PI),m);
+  spark(225-(solo?104:70),y-(solo?100:64),18,m);spark(225+(solo?110:73),y+(solo?86:52),14,m+2)
  },26,.71);
  enter(t,.07,()=>{
-  mid(a.name,534,47,pearl,920);
-  mid(a.caption,578,22,a.tone[1],770)
+  mid(a.name,save?554:solo?510:419,save?51:37,pearl,920);
+  mid(a.caption,save?615:solo?554:455,save?23:20,tone[1],770)
  });
- awards.forEach((b,j)=>{
-  const x=99+126*j,on=award===j;
-  box(x-57,624,114,113,23,on?b.tone[2]+'2b':'#ffffff09',on?b.tone[1]:'#ffffff25',on?2:1);
-  medal(j,x,667,.305,j+1);txt(b.name,x,719,16,{c:on?white:muted,fit:102})
- });
- mid(badgeDemo.evidence,775,15,muted,650)
+ if(!save&&results.awards.length>1)results.awards.forEach((b,j)=>{
+  const x=225+126*(j-(results.awards.length-1)/2),on=award===j,c=designs[b.style].tone;
+  box(x-57,477,114,92,20,on?c[2]+'2b':'#ffffff09',on?c[1]:'#ffffff25',on?2:1);
+  medal(b.style,x,511,.24,j+1);txt(b.name,x,555,16,{c:on?white:muted,fit:103})
+ })
 }
-function bingoScene(t,m){
- const wins=completed(marks),inLine=new Set(wins.flat());
- sky(m,126,134);
- mid('스레더 빙고',184,39,pearl,920);
- mid(playing?'내 얘기다 싶으면 눌러 봐.':'세 칸이 이어지면 빙고!',222,19,muted,680);
- strand(t,m,449,1.2,2.7);
- habits.forEach((s,i)=>{
-  const x=31+132*(i%3),y=260+124*Math.floor(i/3);
-  const on=marks.has(i),won=inLine.has(i);
-  const g=ctx.createLinearGradient(x,y,x+123,y+115);
-  g.addColorStop(0,won?'#ffe4b6':on?'#53326d':'#25232d');
-  g.addColorStop(1,won?'#ff91ae':on?'#241e43':'#15141b');
-  box(x,y,123,115,21,g,won?'#fff2da':on?'#cd9bff':'#ffffff35',1.5);
-  const color=won?ink:on?'#fff4ff':'#cfcbd8';
-  ring(x+61.5,y+25,10,won?ink:on?'#dbbdff':'#ffffff31');
-  if(on){
+function bingoScene(t,m,save){
+ const {cells,wins,inLine,count}=results;
+ const top=save?253:173,row=save?130:114,h=row-9;
+ if(save)mid('스레더 빙고',158,42,pearl,920);
+ strand(t,m,top+1.5*row,1.2,2.7);
+ cells.forEach(({name,test},i)=>enter(t,.035*i,()=>{
+  const x=31+132*(i%3),y=top+row*Math.floor(i/3),won=inLine.has(i);
+  const g=ctx.createLinearGradient(x,y,x+123,y+h);
+  g.addColorStop(0,won?'#ffe4b6':test?'#53326d':'#25232d');
+  g.addColorStop(1,won?'#ff91ae':test?'#241e43':'#15141b');
+  box(x,y,123,h,21,g,won?'#fff2da':test?'#cd9bff':'#ffffff35',1.5);
+  const color=won?ink:test?'#fff4ff':'#cfcbd8',cy=y+h/2-31;
+  if(test===null)line(x+54,cy,x+69,cy,muted,2);
+  else if(test){
+   ring(x+61.5,cy,10,won?ink:'#dbbdff');
    const c=won?'#ffe2c6':ink;
-   line(x+56,y+25,x+60,y+29,c,2.4);line(x+59,y+29,x+67,y+21,c,2.4)
-  }else ring(x+61.5,y+25,8,'#201f27');
-  s.split('\n').forEach((v,j)=>txt(v,x+61.5,y+66+24*j,19,{fit:109,c:color,weight:on?860:700}))
- });
- if(wins.length){spark(31,260+124*Math.floor(wins[0][0]/3),12,m);spark(415,372+124*Math.floor(wins[0][2]/3),11,m)}
- mid(marks.size+'칸  ·  '+wins.length+'빙고',676,24,tangerine);
- box(99,709,252,60,30,pearl);
- mid(playing?'다시 하기':'직접 해보기',748,21,ink,860);
- burst(t-burstAt,454)
+   line(x+56,cy,x+60,cy+4,c,2.4);line(x+59,cy+4,x+67,cy-4,c,2.4)
+  }else{ring(x+61.5,cy,10,'#ffffff31');ring(x+61.5,cy,8,'#201f27')}
+  name.split('\n').forEach((v,j)=>txt(v,x+61.5,cy+37+24*j,19,{fit:109,c:color,weight:test?860:700}))
+ },12));
+ const score=count+'칸'+(wins.length?'  ·  '+wins.length+'빙고':'');
+ const unknown=cells.some(c=>c.test===null);
+ mid(score+(unknown?'    － 미확인':''),save?210:559,unknown?21:25,tangerine);
+ if(wins.length&&!save)burst(t-.37,375,23)
 }
-function drawBonus(t){
- const m=t+1.3;
- ctx.setTransform(out.width/W,0,0,out.height/H,0,0);pageBase(m);
- logo(27,25,31);bold('Recap',68,49,20,left);box(153,26,49,27,14,'#ffffff15');
- txt(playing&&bonus==='bingo'?'도전':'예시',177,45,15,{c:tangerine});
- line(398,31,415,48,pearl,2.6);line(415,31,398,48,pearl,2.6);
- box(26,79,398,54,27,'#ffffff0d','#ffffff23');
- const badge=bonus==='badges';
- box(badge?30:225,83,195,46,23,'#fff8ef');
- txt('업적 배지',128,113,19,{c:badge?ink:muted});txt('3×3 빙고',322,113,19,{c:badge?muted:ink});
- if(badge)badgeScene(t,m);else bingoScene(t,m);
- noise()
+function tabBar(){
+ box(26,96,398,56,28,'#ffffff0d','#ffffff23');
+ box(30+130*resultTab,100,130,48,24,pearl);
+ resultTabs.forEach((s,i)=>txt(s,95+130*i,131,19,{c:resultTab===i?ink:muted}))
 }
-function bonusUI(button){
- button('첫 화면',370,6,73,67,()=>{location.hash=''});
- function tab(label,x,id,route){
-  const b=button(label,x,77,195,58,()=>{if(id!==bonus)location.hash=route});
-  b.setAttribute('aria-pressed',id===bonus)
+function resultControls(button){
+ function select(tab,j=award){
+  if(resultTab===tab&&award===j)return;
+  resultTab=tab;award=j;
+  if(isDemo)history.replaceState(null,'','#'+(tab===2?'bingo':tab===1?badgePaths[j]:'result'));
+  started=performance.now();elapsed=0;buildUI();drawNow();
+  ui.querySelector('[data-selected]')?.focus({preventScroll:true})
  }
- tab('업적 배지',30,'badges',badgePaths[award]);tab('3×3 빙고',225,'bingo',playing?'bingo/play':'bingo');
- if(bonus==='badges'){
-  const choices=awards.map((a,i)=>button(a.name,42+126*i,624,114,113,()=>{
-   history.replaceState(null,'','#'+badgePaths[i]);
-   award=i;started=performance.now();elapsed=0;syncBadge();drawNow()
-  },i,false));
-  function syncBadge(){
-   choices.forEach((choice,i)=>choice.setAttribute('aria-pressed',award===i));
-   sr.textContent=badgeDemo.handle+' 배지 예시. '+awards[award].name+'. '+awards[award].caption
-  }
-  syncBadge();return
- }
- function sync(){
-  cells.forEach((cell,i)=>cell.setAttribute('aria-pressed',marks.has(i)));
-  sr.textContent=(playing?'':'빙고 예시. ')+marks.size+'칸, '+completed(marks).length+'빙고'
- }
- const cells=habits.map((s,i)=>button(s.replace('\n',' '),31+132*(i%3),260+124*Math.floor(i/3),123,115,()=>{
-  const before=completed(marks).length;
-  if(marks.has(i))marks.delete(i);else marks.add(i);
-  burstAt=completed(marks).length>before?elapsed:-10;
-  sync();drawNow()
- },i,false));
- button(playing?'다시 하기':'직접 해보기',99,709,252,60,()=>{
-  if(!playing){location.hash='bingo/play';return}
-  marks.clear();burstAt=-10;sync();drawNow()
+ resultTabs.forEach((s,i)=>{
+  const b=button(s,30+130*i,94,130,60,()=>select(i));
+  b.setAttribute('aria-pressed',resultTab===i);
+  if(i===resultTab)b.dataset.selected=''
  });
- sync()
+ if(resultTab===1){
+  const a=results.awards[award];sr.textContent=data.handle+' '+data.evidence+'. '+a.name+'. '+a.caption;
+  if(results.awards.length>1)results.awards.forEach((b,i)=>{
+   const x=225+126*(i-(results.awards.length-1)/2);
+   button(b.name,x-57,477,114,92,()=>select(1,i),i,false).setAttribute('aria-pressed',award===i)
+  })
+ }else if(resultTab===2){
+  sr.textContent=data.handle+' '+data.evidence+'. '+results.count+'칸, '+results.wins.length+'빙고';
+  results.cells.forEach(({name,test,why},i)=>{
+   const title=name.replace('\n',i===7?'':' '),status=test===null?'미확인':test?'해당':'해당 없음';
+   button(title+' · '+status,31+132*(i%3),173+114*Math.floor(i/3),123,105,()=>sheet(title,why),i,false)
+  })
+ }
+}
+const resultAction=()=>['카드 바꾸기','','빙고 기준'][resultTab];
+function explainResult(){
+ sheet('스레더 빙고','가로, 세로, 대각선으로 세 칸이 이어지면 한 줄이야. 칸을 누르면 기록이 보여.\n\n✓ 해당   ○ 해당 없음   － 미확인\n'+data.evidence)
 }
 
 const storeKey='threads.recap.guide.2026.muse2';
@@ -1269,7 +1285,7 @@ function view(which,title,desc,owner){
  el('primary').className='';el('heading').className='';
  el('promptBox').querySelector('summary').textContent='요청문 전체 보기';
  el('promptBox').open=false;el('guideName').textContent=owner;el('err').textContent='';
- el('heading').textContent=title;el('desc').textContent=desc;el('counter').textContent='';back(null);
+ el('heading').textContent=title;el('desc').textContent=desc;el('desc').hidden=!desc;el('counter').textContent='';back(null);
  if(!drawer.open)drawer.showModal();
 
  el('heading').focus({preventScroll:true});el('scroll').scrollTop=0;
@@ -1341,17 +1357,17 @@ function startGuide(){el('handle').value='';target='';guide(0)}
 function guide(k,manual=false){
  el('handle').readOnly=false;
  if(k===0){
-  view('connect','먼저 Muse에 로그인해요','Threads에서 쓰는 Instagram 계정으로 로그인하세요. 같은 계정 센터에 있으면 자동으로 연결돼요.','계정 연결');
+  view('connect','Threads 계정 연결','','Muse 시작하기');
   el('account').hidden=false;
-  hint('계정이 안 보이나요?', 'Muse 설정에서 커넥터를 열고 Threads를 찾아보세요. 연결이 안 됐다면 계정 센터에서 프로필을 확인해 주세요.',true);
+  hint('계정이 안 보이나요?', 'Threads에서 쓰는 Instagram 계정으로 Muse에 로그인하세요. 같은 계정 센터에 있으면 자동으로 연결돼요.',true);
   nextButton('연결했어요',()=>guide(1));el('primary').className='nextStep'
  }else if(k===1){
-  view('guide','요청문을 복사해요','Muse에 보낼 글을 준비했어요. 전체 기록을 읽기 어려우면 월 12건까지 골라요.','요청문 복사');
+  view('guide','분석 요청문','','요청문 복사');
   el('connection').hidden=false;el('connection').open=!!el('handle').value;
   el('promptBox').hidden=false;
   preparePrompt()
  }else{
-  view('send',manual?'Muse에 붙여넣기':'요청문 복사 완료','Muse 채팅에 붙여넣고 보내세요. 답변을 통째로 복사해 여기로 돌아오면 돼요.','Muse에 보내기');
+  view('send',manual?'Muse에 붙여넣기':'요청문 복사 완료','','Muse에 보내기');
   if(!manual)el('heading').className='copied';
   el('waitNote').hidden=false;
   const recopy=el('recopy');
@@ -1371,7 +1387,7 @@ function guide(k,manual=false){
 }
 function openInput(guided=false){
  if(!guided){target='';remember(-1)}
- view('input','답변을 넣어 주세요','답변은 이 브라우저에서만 읽어요.',guided&&target?'@'+target:'내 결산 만들기');
+ view('input','Muse 답변','',guided&&target?'@'+target:'내 결산 만들기');
  if(guided){artStep(3);stepGuide(3)}
  el('form').hidden=false;el('sample').hidden=guided;el('repair').textContent='수정 요청 복사';
  nextButton('내 결산 보기',submitReply);
@@ -1422,7 +1438,7 @@ function submitReply(){
 }
 function posterOptions(){
  pending=poster;
- view('cards','어떤 기록을 자랑할까요?','카드에 넣을 기록을 하나 골라 주세요.','공유 카드');
+ view('cards','대표 기록 고르기','','공유 카드');
  const list=el('cards');list.replaceChildren();list.hidden=false;
  [2,6,3,4,5,0,1].forEach(j=>{
   if(disabled(j)||j>2&&(!recordLine(j)||recordLine(j)===recordLine(2)))return;
@@ -1471,7 +1487,6 @@ const el=id=>document.getElementById(id),drawer=el('drawer'),paste=el('paste');
 let started=0,elapsed=0,last=0,ready=false;
 function drawNow(){
  const t=media.matches?4:elapsed;
- if(bonus)return drawBonus(t);
  paint(current,t,media.matches?2.2:t+1.3*current);transition(t)
 }
 function frame(n){
@@ -1492,7 +1507,6 @@ function buildUI(){
   Object.assign(b.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
   b.onclick=fn;b.onpointerenter=()=>{over=id};b.onpointerleave=()=>{over=-1};ui.appendChild(b);return b
  }
- if(bonus)return bonusUI(button);
  if(!i){
   button('Muse로 시작하기',32,515,386,68,startGuide);
   button(jsonAction,32,595,386,62,()=>openInput());
@@ -1520,9 +1534,10 @@ function buildUI(){
   }
  }
  if(i===11){
+  resultControls(button);
   button('이미지 저장',32,627,386,62,download);
-  button('카드 바꾸기',30,689,184,49,posterOptions);
-  button('다시 보기',233,689,182,49,()=>go(1));
+  if(resultAction())button(resultAction(),30,689,184,49,resultTab?explainResult:posterOptions);
+  button('다시 보기',resultAction()?233:134,689,182,49,()=>go(1));
   addCreatorLink();
  }else{
   button('집계 기준',301,730,148,68,()=>showMethod(i));
@@ -1551,7 +1566,7 @@ function addCreatorLink(){
 }
 function download(){
  const w=out.width;resize(1080);paint(11,4,2,true);
- let a=document.createElement('a');a.href=out.toDataURL('image/png');a.download='Threads-Recap-2026-'+data.handle.slice(1)+'-'+posterLabels[poster]+'.png';a.click();
+ let a=document.createElement('a');a.href=out.toDataURL('image/png');a.download='Threads-Recap-2026-'+data.handle.slice(1)+'-'+(resultTab===1?results.awards[award].name:resultTab===2?'빙고':posterLabels[poster])+'.png';a.click();
  resize(w);drawNow()
 }
 let previous=null,dir=1;
@@ -1565,7 +1580,9 @@ function transition(t){
 function freeze(d=1){
  dir=d;previous=document.createElement('canvas');previous.width=out.width;previous.height=out.height;previous.getContext('2d').drawImage(out,0,0)
 }
-function go(i){
+function go(i,tab=0,j=0){
+ if(i===11){results=highlights(data);resultTab=tab;award=j}
+ if(i!==11&&current===11&&isDemo)clearRoute();
  if(!i&&current&&location.hash==='#demo')clearRoute();
  if(current!==i&&!media.matches)freeze(i>current?1:-1);
  current=min(11,max(0,i));if(current<=5)selected=null;
@@ -1590,7 +1607,7 @@ ui.addEventListener('click',e=>{
 },true);
 addEventListener('keydown',e=>{
  if(drawer.open)return;
- if(e.code==='Escape'||e.code==='Home'){if(bonus)location.hash='';else go(0);return}
+ if(e.code==='Escape'||e.code==='Home'){go(0);return}
  if(e.code==='ArrowRight'||e.code==='ArrowLeft'||e.code==='Space'&&e.target===document.body){e.preventDefault();step(e.code==='ArrowLeft'?-1:1)}
 });
 media.addEventListener('change',()=>drawNow());
@@ -1600,10 +1617,12 @@ function clearRoute(){
 function routePreview(initial=false){
  const id=location.hash.slice(1);
  if(drawer.open)drawer.close();
- setBonus(id);
+ const idx=badgePaths.indexOf(id);
+ const isBingo=id==='bingo'||id==='bingo/play';
+ const result=id==='result'||idx>=0||isBingo;
  previous=null;
- if(id==='demo'){data=normalize(demo);isDemo=true;poster=2}
- go(id==='demo'?1:0);
+ if(id==='demo'||result){data=normalize(demo);isDemo=true;poster=2}
+ go(result?11:id==='demo'?1:0,isBingo?2:idx>=0?1:0,max(0,idx));
  if(still)return;
  if(id==='muse'||id==='prompt')clearRoute();
  if(id==='json')openInput();

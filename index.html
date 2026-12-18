@@ -985,10 +985,10 @@ function buildUI(){
   button('다시 보기',233,689,182,49,()=>go(1));
   const profile=document.createElement('a');
   profile.className='creator-profile';
-  profile.href='https://www.threads.com/@leechunsam3';
+  profile.href='https://www.threads.com/intent/follow?username=leechunsam3';
   profile.target='_blank';
   profile.rel='noopener noreferrer';
-  profile.setAttribute('aria-label',profileLabel+' (Threads 프로필 열기)');
+  profile.setAttribute('aria-label',profileLabel+' (Threads 팔로우 화면 열기)');
   profile.onpointerenter=()=>{over='creator'};
   profile.onpointerleave=()=>{over=-1};
   ui.append(profile);

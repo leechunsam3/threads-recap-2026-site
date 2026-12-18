@@ -42,7 +42,7 @@ dialog header{flex-shrink:0;display:flex;align-items:center;padding:4px 13px;gap
 #progress{background:#ffffff17;flex-shrink:0;border-radius:12px;overflow:hidden;margin:0 26px;height:3px}
 #progress b{height:100%;width:100%;display:block;border-radius:10px;background:linear-gradient(90deg,#bd8eff,#ff7792,#ffc688);transform-origin:0 0;transition:transform .48s cubic-bezier(.2,.84,.21,1)}
 #scroll{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;scrollbar-color:#54525e transparent}
-#visual{position:relative;height:clamp(131px,22dvh,205px);display:grid;place-items:center;background:radial-gradient(ellipse 45% 57% at center,#5440556e,transparent)}
+#visual{position:relative;overflow:hidden;height:clamp(131px,22dvh,205px);display:grid;place-items:center;background:radial-gradient(ellipse 45% 57% at center,#5440556e,transparent)}
 #visual img{position:absolute;width:100%;height:100%;border-radius:0;animation:glide 7s ease-in-out infinite alternate}
 @keyframes glide{from{transform:translate(-3%,2%) scale(1.09)}to{transform:translate(3%,-3%) scale(1.11)}}
 #art{position:relative;display:flex;align-items:center;justify-content:center;gap:17px;width:100%}
@@ -57,7 +57,7 @@ dialog header{flex-shrink:0;display:flex;align-items:center;padding:4px 13px;gap
 @keyframes bob{to{transform:translateY(-6px) rotate(6deg)}}
 #content{padding:0 26px 4px;word-break:keep-all;overflow-wrap:anywhere}
 #visual[hidden]+#content{padding-top:17px}
-dialog h2{margin:0 0 10px;font-size:clamp(24px,6.5vw,29px);font-weight:890;line-height:1.25;letter-spacing:-.055em;outline:none}
+dialog h2{margin:0 0 10px;font-size:clamp(24px,6.5vw,29px);font-weight:820;line-height:1.32;letter-spacing:-.035em;outline:none}
 dialog p{white-space:pre-line;color:#c9c8d2;line-height:1.57;font-size:16px;margin:0;font-weight:570}
 #links{margin-top:11px}dialog a,#extra,#sample,#selectPrompt,#repair{font-size:16px;display:inline-flex;align-items:center;color:#ffba92;font-weight:770;min-height:44px;padding:0;text-decoration:none}
 #outbound{gap:8px}
@@ -509,7 +509,7 @@ function header(i,save){
  if(i===11)return;
  logo(27,i?43:28,35,white);
  bold('2026',421,i?69:54,18,{...right,c:white,ls:-.03});
- if(!i){label(handleBy,28,772,14,muted);label('비공식 프로젝트',422,772,14,muted,'right');return}
+ if(!i){label('비공식 프로젝트',74,51,14,muted,'left',160,650);return}
  if(i!==1)label(data.handle,29,764,16,white,'left',240);
  label('집계 기준',394,764,16,muted,'right');ring(410,758,8,white);txt('i',410,763,13,{c:black})
 }
@@ -544,16 +544,31 @@ function brand(k,x,y,size,c){
  if(k===2){ctx.scale(size/28,size/28);for(let j=0;j<12;j++){line(0,0,0,11.5+(j%3)*.7,c,3.35);ctx.rotate(PI/6)}}
  ctx.restore()
 }
+const desktopButtons=[
+ {x:31,provider:1,iconOffset:46,color:white},
+ {x:231,provider:2,iconOffset:55,color:'#ef986e'}
+];
+function desktopOptions(){
+ const tint='#c6c2cd';
+ line(31,589,150,589,'#ffffff30');
+ line(300,589,419,589,'#ffffff30');
+ box(167,581,19,13,2.5,null,tint,1.6);
+ line(176.5,594,176.5,598,tint,1.6);
+ line(171,598,182,598,tint,1.6);
+ label('데스크톱 전용',195,595,16,tint,'left',94,690);
+ for(const {x,provider,iconOffset,color} of desktopButtons){
+  box(x,614,188,56,28,'#ffffff0b','#ffffff40',1.2);
+  brand(provider,x+iconOffset,642,24,color);
+  label(apps[provider].name,x+iconOffset+21,649,19,white)
+ }
+}
 function home(t,m){
- pageBase(m);emblem(m,t,178,.91);
- enter(t,.09,()=>bold('Threads',224,362,73,{fit:379,ls:-.041,c:white,sy:1.07}));
- enter(t,.17,()=>bold('Recap',223,430,80,{fit:297,ls:-.043,c:white}));
- enter(t,.26,()=>mid('내 글과 답글로 돌아보는 2026년',487,20,'#e5e1eb',690));
- enter(t,.34,()=>{box(31,518,388,65,34,pearl);brand(0,141,550,32,'#335af1');txt('Muse로 시작하기',246,559,23,{weight:880,c:black})});
- enter(t,.41,()=>{label('데스크톱',32,638,16,muted);for(let j=0;j<2;j++){
- const x=118+155*j;box(x,601,145,56,30,'#ffffff09','#ffffff43',1.24);brand(j+1,x+29,629,23,j?'#ef986e':white);
- label(j?'Claude':'ChatGPT',x+49,636,18,white,'left',87)
- }});
+ pageBase(m);emblem(m,t,168,.85);
+ enter(t,.09,()=>bold('Threads',224,354,73,{fit:379,ls:-.041,c:white,sy:1.07}));
+ enter(t,.17,()=>bold('Recap',223,422,80,{fit:297,ls:-.043,c:white}));
+ enter(t,.26,()=>mid('내 글과 답글로 돌아보는 2026년',471,20,'#e5e1eb',690));
+ enter(t,.34,()=>{box(31,498,388,65,34,pearl);brand(0,141,530,32,'#335af1');txt('Muse로 시작하기',246,539,23,{weight:880,c:black})});
+ enter(t,.41,desktopOptions);
  enter(t,.48,()=>{label('답변 붙여넣기',193,712,18,white,'right');line(225,696,225,714,'#ffffff4d');label('춘삼이 예시 보기',256,712,18,tangerine)})
 }
 function cover(t,m){
@@ -740,12 +755,13 @@ function posterCard(t,m,save){
    box(32,627,386,62,34,pearl);mid('이미지 저장',666,21,black,870);
    label('카드 바꾸기',195,721,18,white,'right');line(225,705,225,723,'#ffffff46');label('다시 보기',255,721,18,white)
  })
- if(!save)enter(t,.6,()=>creatorSignature(m),10,1)
 }
 const scenes=[home,cover,calendar,clock,views,quiz,hit,replies,topReply,emoji,kind,posterCard];
 function paint(i,t,m,save=false){
  ctx.setTransform(out.width/W,0,0,out.height/H,0,0);ctx.lineCap='butt';
- scenes[i](t,m,save);header(i,save);noise()
+ scenes[i](t,m,save);
+ if(!save&&(i===0||i===11))enter(t,.6,()=>creatorSignature(m),10,1);
+ header(i,save);noise()
 }
 
 const apps=[
@@ -967,11 +983,14 @@ function buildUI(){
   b.onclick=fn;b.onpointerenter=()=>{over=id};b.onpointerleave=()=>{over=-1};ui.appendChild(b);return b
  }
  if(!i){
-  button('Muse로 시작하기',31,518,388,65,()=>startGuide(0));
-  button('ChatGPT로 시작하기',118,601,145,56,()=>startGuide(1));
-  button('Claude로 시작하기',273,601,145,56,()=>startGuide(2));
+  button('Muse로 시작하기',31,498,388,65,()=>startGuide(0));
+  for(const {x,provider} of desktopButtons){
+   const option=button(apps[provider].name+'로 시작하기',x,614,188,56,()=>startGuide(provider));
+   option.setAttribute('aria-description','데스크톱 전용')
+  }
   button('답변 붙여넣기',19,679,188,57,()=>openInput());
   button('춘삼이 예시 보기',240,679,196,57,()=>{isDemo=true;data=normalize(demo);poster=2;go(1)});
+  addCreatorLink();
   return
  }
  if(i===5&&data.choices.length>1&&data.choices.every(o=>o.text))data.choices.forEach((r,j)=>button(headline(r,'원글 '+r.id),22,210+109*j,404,96,()=>{selected=j;go(6)},j));
@@ -983,19 +1002,22 @@ function buildUI(){
   button('이미지 저장',32,627,386,62,download);
   button('카드 바꾸기',30,689,184,49,posterOptions);
   button('다시 보기',233,689,182,49,()=>go(1));
-  const profile=document.createElement('a');
-  profile.className='creator-profile';
-  profile.href='https://www.threads.com/intent/follow?username=leechunsam3';
-  profile.target='_blank';
-  profile.rel='noopener noreferrer';
-  profile.setAttribute('aria-label',profileLabel+' (Threads 팔로우 화면 열기)');
-  profile.onpointerenter=()=>{over='creator'};
-  profile.onpointerleave=()=>{over=-1};
-  ui.append(profile);
+  addCreatorLink();
  }else{
   button('집계 기준',301,730,148,68,()=>sheet('이 장의 집계 기준',method[i-1]+'\n\n'+data.from+' ~ '+data.through+' (KST)\n'+data.asOf+' 수집'+(data.partial?' · 일부 기록':'')+(isDemo?' · 예시':'')));
  }
  button('첫 화면',18,32,59,58,()=>go(0))
+}
+function addCreatorLink(){
+ const profile=document.createElement('a');
+ profile.className='creator-profile';
+ profile.href='https://www.threads.com/intent/follow?username=leechunsam3';
+ profile.target='_blank';
+ profile.rel='noopener noreferrer';
+ profile.setAttribute('aria-label',profileLabel+' (Threads 팔로우 화면 열기)');
+ profile.onpointerenter=()=>{over='creator'};
+ profile.onpointerleave=()=>{over=-1};
+ ui.append(profile);
 }
 function download(){
  const w=out.width;resize(1080);paint(11,4,2,true);

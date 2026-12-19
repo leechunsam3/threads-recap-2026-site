@@ -27,6 +27,9 @@ nav button[hidden]{display:none}
 #sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:700px),(max-height:600px){main{width:min(100vw,56.25dvh);border-radius:0}nav{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#ui .story-arrow{width:max(44px,11.56%);height:max(44px,6.5%);transform:translate(-50%,-50%)}
+#ui a{-webkit-user-drag:none}
+#ui>.creator-profile{left:24%;width:52%}
 body{background:radial-gradient(ellipse at 47% 42%,#2b222e,transparent 65%),#0d0d10}
 [hidden]{display:none!important}
 dialog{color:#fff8f1;background:#101014;border:1px solid #ffffff26;padding:0;max-width:434px;width:calc(100% - 28px);margin:auto;border-radius:30px;box-shadow:0 32px 94px #0009;overflow:hidden;max-height:none;letter-spacing:-.022em}
@@ -1309,8 +1312,7 @@ function header(i,save,t){
  logo(27,i?43:28,35,white);
  bold('2026',421,i?69:54,18,{...right,c:white,ls:-.03});
  if(!i)return;
- const scope=scopeLabel(i);
- if(scope&&!(data.rankMode&&i===1))mid(scope,68,16,muted,690,284);
+ if(isDemo&&data.handle==='@'+yearDemo.handle)mid('예시',68,16,muted,690);
  if(i!==1)enter(t,(i===6||i===8) ? .65 : .19,()=>mid(data.handle,764,16,muted,720),10,1,.31)
 }
 function heading(t,s){enter(t,.03,()=>mid(s,163,32,pearl,890,393),16)}
@@ -1377,7 +1379,7 @@ function home(t,m){
 }
 function cover(t,m){
  pageBase(m);sky(m,166,476);
- if(data.rankMode)enter(t,.03,()=>mid(scopeLabel(1,true),119,17,muted,690,388),16);
+ if(data.rankMode)enter(t,.03,()=>mid(coverSample(),119,17,muted,690,388),16);
  heading(t,'나의 스레드 결산');
  const orbit=[[533,247,45],[330,213,18],[124,267,21],[15,403,16],[20,483,17],[171,452,34],[365,362,24],[455,316,18],[462,396,23],[294,551,30],[57,615,26],[-86,591,36]];
  let f=(1-(1-sat((t-.04)/1.32))**2.35)*1.11;
@@ -1405,7 +1407,7 @@ function calendar(t,m){
    if(j===highest)glimmer(x+w*.38,470-h,9*sm((t-.83)/.26)*(1+.21*sin(m*3)))
  }
  enter(t,.49,()=>{let keys=Object.keys(data.days).sort(),stamp=x=>x.slice(0,2)+'.'+x.slice(2);label(stamp(keys[0]),32,497,15,muted);if(n>1)label(stamp(keys.at(-1)),418,497,15,muted,'right')},10);
- if(!awardStamp(2,t,m,640))note(t,'원글 '+fmt(data.n)+'편')
+ note(t,'원글 '+fmt(data.n)+'편')
 }
 function clock(t,m){
  pageBase(m);heading(t,'언제 제일 많이 썼을까?');
@@ -1438,7 +1440,7 @@ function clock(t,m){
   bold(hour,204,399,76,{c:pearl,fit:93});txt('시',227+w/2,397,40,{c:pearl})
  },5,.65);
  strand(t,m,558,1.1,.38);
- if(!awardStamp(3,t,m,640)&&data.weekdayClear)note(t,'가장 많이 쓴 요일은 '+dayName[data.weekday]+'요일')
+ if(data.weekdayClear)note(t,'가장 많이 쓴 요일은 '+dayName[data.weekday]+'요일')
 }
 function views(t,m){
  pageBase(m);heading(t,'내 원글의 누적 조회 수');
@@ -1476,25 +1478,27 @@ function actionLabel(text,cx,cy,size,color,iconFirst,drawIcon){
  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
  drawIcon();ctx.restore()
 }
-function linkButton(r,t,details=false,detailsLabel='사진과 반응 보기'){
+// All coordinates are shared by the canvas and its accessible controls.
+function postLayout(scene,paired){
+ const offset=paired?94:0;
+ return {left:136-offset,right:136+offset,y:scene===8?589:621}
+}
+function linkButton(scene,r,t,details=false,detailsLabel='사진과 반응 보기'){
  if(savingScene)return;
- const y=647,link=postLink(r);
+ const link=postLink(r),{left:x,right,y}=postLayout(scene,link&&details);
  if(details){
-  const x=link?33:136;
   enter(t,.39,()=>{
    box(x,y,178,52,26,pearl);txt(detailsLabel,x+89,y+33,18,{c:black})
   },42,1,.4)
  }
  if(!link)return;
- const cx=details?328:225,cy=y+26,c=details?white:black;
+ const cx=right+89,cy=y+26,c=details?white:black;
  const {dy,scale,alpha}=postFlight(t);
  if(!alpha)return;
  ctx.save();ctx.translate(cx,cy+dy);ctx.scale(scale,scale);ctx.globalAlpha*=alpha;
- const rim=ctx.createLinearGradient(-89,-26,89,26);
- [lilac,'#ff90ba','#ffcf99',pearl].forEach((color,i)=>rim.addColorStop(i/3,color));
  const light=ctx.createLinearGradient(-70,-26,70,26);
  light.addColorStop(0,'#fff3e9');light.addColorStop(.6,'#fffaf4');light.addColorStop(1,'#ffdebf');
- box(-89,-26,178,52,26,details?'#221d29':light,details?rim:'#ffffff70',1.25);
+ box(-89,-26,178,52,26,details?'#1a1920':light,details?'#ffffff52':'#ffffff70',1.25);
  glint(t-.61,-89,-26,178,52);
  const hop=sin(PI*sat((t-.69)/.34))*3;
  actionLabel(postAction,0,0,16,c,false,()=>arrow(hop,-hop,c,-PI/4,.9));
@@ -1525,20 +1529,19 @@ function hit(t,m){
  },54,.32,.68);
  if(data.win.likes!==null)enter(t,.35,f=>{bold(fmt(Math.round(data.win.likes*f)),223,363,65,{fit:181,c:white,angle:-.065})},4,.82,.78);
  const photo=data.rankMode&&data.win.photoLine;
- awardStamp(6,t,m,photo?493:505);
  if(data.win.text)enter(t,.36,()=>{
-  if(data.rankMode)excerptLines(data.win.text,225,photo?566:591,368,photo?24:25);
-  else mid(crop(data.win.text,23),591,28);
+  if(data.rankMode)excerptLines(data.win.text,225,photo?528:549,368,photo?24:25);
+  else mid(crop(data.win.text,23),549,28);
  });
- if(photo)enter(t,.59,()=>photoCaption(photo,225,618,380,20,peach),14,1,.4);
- linkButton(data.win,t,data.rankMode||hasDetails(),data.rankMode?rankDetailsLabel(6):undefined)
+ if(photo)enter(t,.59,()=>photoCaption(photo,225,581,380,20,peach),14,1,.4);
+ linkButton(6,data.win,t,data.rankMode||hasDetails(),data.rankMode?rankDetailsLabel(6):undefined)
 }
 function replies(t,m){
  pageBase(m);heading(t,'내가 쓴 글 중 답글은?');
  strand(t,m,465,1.55,1.52);
  bubble(t);
  enter(t,.19,f=>bold(percentage(f),224,396,data.replyUncertain?78:126,{fit:328,c:pearl,sy:1.1}),32,.87,.9);
- if(!awardStamp(7,t,m,615))note(t,'내 답글 '+replyCountLabel())
+ note(t,'내 답글 '+replyCountLabel())
 }
 function topReply(t,m){
  pageBase(m);heading(t,data.rankMode?rankHeading(8):'내 답글 중 조회 수 1위');
@@ -1558,12 +1561,9 @@ function topReply(t,m){
  if(data.reply.text)enter(t,.32,()=>{
   box(30,378,390,165,26,'#1e1c24','#ffffff3a');ring(69,418,20,white);logo(57,406,24,black);
   label(data.handle,101,424,18,white,'left',248);icon(replyPath,382,418,22,white,1.9);
-  let a=parts(headline(data.reply,'내 답글')),j=min(16,a.length);
-  if(a.length>j){let k=a.slice(10,20).lastIndexOf(' ');if(k>=0)j=k+10}
-  label(a.slice(0,j).join(''),52,479,23,pearl,'left',344);label(crop(a.slice(j).join('').trim(),18),52,512,23,pearl,'left',344)
+  excerptLines(data.reply.text,52,489,344,23,pearl,'left')
  },38,.85);
- awardStamp(8,t,m,594);
- linkButton(data.reply,t,data.rankMode,data.rankMode?rankDetailsLabel(8):undefined)
+ linkButton(8,data.reply,t,data.rankMode,data.rankMode?rankDetailsLabel(8):undefined)
 }
 
 // Optional v2 records. Bad or missing evidence drops only the story it affects.
@@ -1641,23 +1641,9 @@ function memorySummary(key){
  if(key==='followers')return fmt(r.start)+'명 → '+fmt(r.end)+'명 · '+r.sign+fmt(Math.abs(r.change))+'명';
  return r.map(p=>dateText(p.day)+' '+p.text+(p.photoLine?' · 사진 '+p.photoLine:'')).join(key==='payoff'?' · '+dayGap(r)+'일 만에 · ':' → ')
 }
-function scopeLabel(key,story=false){
- if(data.rankMode){
-  if(key===6&&data.postsRanked||key===8&&data.repliesRanked)return '2026년';
-  if(key==='followers')return '';
-  if(data.scope)return data.scope;
-  const {posts,replies}=data.samples,stats=data.memories.insights;
-  if(key===8||key===1&&!story&&current===11)return md(replies.from)+' – '+md(replies.through)+' · 답글 '+fmt(replies.count)+'개';
-  if(stats&&(key==='insights'||key===2&&!story&&current===11))return md(stats.from)+' – '+md(stats.through)+' · 계정 인사이트';
-  if(['phrase','capsule','bingo'].includes(key))return '';
-  if(key==='topics')return '원글 '+fmt(posts.count)+'편 기준';
-  if(key===1)return [posts.count?'원글 '+fmt(posts.count)+'편':'',replies.count?'내 답글 '+fmt(replies.count)+'개':''].filter(Boolean).join(' · ')+'로 본';
-  return '확인한 글 기준';
- }
- if(data.handle==='@'+yearDemo.handle&&isDemo)return '예시';
- if(key==='followers')return '';
- if(data.sampled)return data.scope+' 기준';
- return data.memories[key]&&data.partial?'확인한 글 기준':''
+function coverSample(){
+ const {posts,replies}=data.samples;
+ return [posts.count?'원글 '+fmt(posts.count)+'편':'',replies.count?'내 답글 '+fmt(replies.count)+'개':''].filter(Boolean).join(' · ')+'로 본'
 }
 function finish(x,y,u,v,colors){
  const g=ctx.createLinearGradient(x,y,u,v);
@@ -1844,20 +1830,19 @@ function catchphrase(r,t,m){
   logo(51,598,31,pearl);excerptLines(r.example,101,621,291,22,pearl,'left')
  },41)
 }
-const memoryAnchors={
- day:[[23,577,404,90]],
- contrast:[[31,213,352,161],[67,487,352,161]],
- payoff:[[31,213,352,161],[67,487,352,161]],
- capsule:[[35,232,380,168],[35,464,380,168]]
-};
+const pairCards=[[31,213,352,161],[67,487,352,161]];
+// Each link is confined to the arrow. The rest of the card stays available for paging.
 function memoryLinks(key){
  const rows=data.memories[key];
- (memoryAnchors[key]||[]).forEach(([x,y,w,h],j)=>{
+ const targets=key==='day'?[[401,624]]:key==='capsule'?[[344,374],[357,610]]:
+  key==='contrast'||key==='payoff'?pairCards.map(([x,y,w])=>[x+w-35,y+34]):[];
+ targets.forEach(([x,y],j)=>{
   const post=key==='day'?rows.post:rows[j],href=postLink(post);
   if(!href)return;
   const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';
   a.setAttribute('aria-label',dateText(post.day)+' '+postAction);
-  Object.assign(a.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%',borderRadius:'20px'});
+  a.className='hit story-arrow';
+  a.style.left=x/W*100+'%';a.style.top=y/H*100+'%';
   ui.append(a)
  })
 }
@@ -1866,7 +1851,7 @@ function fullCircle(rows,t,m,story){
  const curve=[[-80,299,17],[201,316,8],[324,355,10],[266,410,6],[115,450,6],[71,493,11],[178,542,8],[518,589,17]];
  fullWidth(()=>silk(curve,m,{wave:6,phase:1.1*sm(t/1.34),trail:true,seed:1.9}));
  rows.forEach((p,j)=>enter(t,.09+j*.66,f=>{
-  const [x,y,w,h]=memoryAnchors.payoff[j],c=j?peach:lilac;
+  const [x,y,w,h]=pairCards[j],c=j?peach:lilac;
   ctx.translate((j?1:-1)*94*(1-f),0);
   halo(x+w/2,y+h/2,191,c,.3);
   const edge=finish(x,y,x+w,y+h,j?spectral:[pearl,lilac,'#4b365b','#dc9fe8']);
@@ -1877,9 +1862,9 @@ function fullCircle(rows,t,m,story){
   excerptLines(p.text,x+25,y+108,w-50,24,pearl,'left');
   if(j)glimmer(x+w-24,y+2,12+5*sin(m*2))
  },30,.94,.7));
- enter(t,.44,()=>{
+ if(!contrast)enter(t,.44,()=>{
   box(139,y-24,172,48,24,finish(145,418,315,449,['#ffe3af','#ffb09f','#e7c4ff']));
-  txt(contrast?'같은 사람 맞음':n+'일 만에',225,y+8,22,{weight:885,c:ink,fit:145});
+  txt(n+'일 만에',225,y+8,22,{weight:885,c:ink,fit:145});
   glint(t-.81,139,y-24,172,48)
  },18,.79);
  if(story)burst(t-.99,544,19)
@@ -1983,7 +1968,7 @@ function emoji(t,m){
   glimmer(345,211,16+3*sin(m*2));glimmer(109,253,9+3*cos(m*3))
  },25,.26,.7);
  if(f>.58)silk(arc,m,{wave:6,seed:1.15,phase:f,start:.65,trail:true});
- if(!awardStamp(9,t,m,488))enter(t,.37,()=>mid(fmt(data.emoji[0][1])+'번',505,49,white,900));
+ enter(t,.37,()=>mid(fmt(data.emoji[0][1])+'번',505,49,white,900));
  data.emoji.slice(1).forEach(([e,v],i)=>enter(t,.48+.09*i,()=>{
   let y=593+i*81;
   line(36,y-51,414,y-51,'#ffffff40');bold('0'+(i+2),39,y,20,{...left,c:muted});
@@ -2036,11 +2021,7 @@ function shareHeader(save=true){
  logo(28,save?38:47,35,white);
  label(data.handle,75,save?65:73,18,pearl,'left',245);
  bold('2026',420,save?65:73,17,{...right,c:white});
- const scope=scopeLabel(poster);
- if(save){
-  if(scope)label(scope,27,762,15,muted);
-  label(handleBy,423,762,15,muted,'right')
- }else if(scope)mid(scope,589,15,muted,650)
+ if(save)label(handleBy,423,762,15,muted,'right')
 }
 function finalActions(){
  const actions=[{id:'gallery',label:'전체 저장'},{id:'replay',label:'다시 보기'}];
@@ -2050,13 +2031,11 @@ function finalActions(){
 function posterCard(t,m,save){
  const d=data,v=poster===0?d.win:poster===1?d.reply:null;
  pageBase(m);
- const badge=results.awards.find(a=>a.id===poster);
  if(data.memories[poster]){
   ctx.save();
   if(!save){ctx.translate(225,4);ctx.scale(.8,.8);ctx.translate(-225,0)}
   memoryScene(poster,t,m,false);ctx.restore()
  }
- else if(badge)badgeScene(badge,t,m,save);
  else if(poster==='bingo')bingoScene(t,m,save?'save':'preview');
  else if(poster==='type')typeCard(t,m,save);
  else{
@@ -2096,87 +2075,21 @@ function paint(i,t,m,save=false){
  header(i,save,t);noise()
 }
 
-const designs=[
- {tone:['#ffe8ff','#c59cff','#8042e8','#36147c'],symbol:new Path2D('M-55 -5C-55 -64 55 -64 55 -5C55 26 26 42 -4 39 Q-20 52 -40 53 Q-32 42 -32 31 Q-55 18 -55 -5Z')},
- {tone:['#fffada','#ffcb4a','#ff681d','#a81708'],symbol:new Path2D('M-6 -60 Q30 -39 25 -10 Q36 -15 38 -27 C83 57 -37 88 -47 22 Q-54 1 -34 -20 Q-31 -3 -24 0 Q-6 -22 -6 -60Z')},
- {tone:['#fff1eb','#ff9bba','#f82260','#880930'],symbol:new Path2D('M0 -26 C-37 -82 -105 -5 0 53 C105 -5 37 -82 0 -26Z')}
-];
 const triples=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const completed=marks=>triples.filter(line=>line.every(i=>marks.has(i)));
-const badgePaths=['badges','badges/streak','badges/likes'];
-const seals=designs.map((_,idx)=>{
- const shape=new Path2D();
- for(let j=0;j<=360;j++){
-  const a=j*PI/180,r=97+4*cos([14,10,8][idx]*a);
-  shape.lineTo(r*cos(a),r*sin(a))
- }
- shape.closePath();return shape
-});
-function medal(i,x,y,size,m){
- const {symbol,tone}=designs[i],edge=seals[i];
- ctx.save();ctx.translate(x,y);ctx.scale(size,size);ctx.rotate(-.14+.09*sin(m));
- const gradient=(colors,w,h)=>{
-  const g=ctx.createLinearGradient(-w,-h,w,h);
-  colors.forEach((c,n)=>g.addColorStop(n/(colors.length-1),c));return g
- };
- const silver=gradient(['#70647c','#fff9ef','#64606f','#f8f7ff','#393141','#c7cbe0','#fff','#545263','#fff8eb'],45+25*sin(m),87);
- function stamp(path,fill,stroke,w,dy=0){
-  ctx.save();ctx.translate(0,dy);ctx.fillStyle=fill;ctx.fill(path);
-  ctx.strokeStyle=stroke;ctx.lineJoin='round';ctx.lineWidth=w;ctx.stroke(path);ctx.restore()
- }
- stamp(edge,'#12101a','#08060f99',6,8);
- stamp(edge,silver,'#fffbff',1.2);
- ring(0,0,89,'#1d162d');ring(0,0,87,gradient(tone,30,86));ring(0,0,82,silver);
- ring(0,0,79,gradient([tone[3],tone[2],tone[1]],25,79));
- for(let j=0;j<60;j++){
-  const a=j*TAU/60;
-  ring(cos(a)*72,sin(a)*72,j%5?1:1.8,j%5?'#ffffff92':'#fff9ec')
- }
- stamp(symbol,tone[3],tone[3],5,4);
- stamp(symbol,gradient(['#fff','#fff9f2','#ddd7f3','#fff'],6,49),silver,5);
- if(!i)for(const n of [-1,0,1])ring(n*24,-4,7.4,gradient([tone[3],tone[2]],0,9));
- if(i===1){ctx.fillStyle=tone[2];ctx.fill(new Path2D('M-4 35 Q-28 26 -4 -5 Q-6 11 10 5 Q25 30 -4 35'))}
- ctx.clip(edge);
- const shine=-190+380*(.5+.5*sin(m));
- ctx.translate(shine,0);ctx.fillStyle=gradient(['#fff0','#ffffff64','#fff0'],35,12);ctx.fillRect(-110,-110,220,220);
- ctx.restore()
-}
-function spinMedal(i,x,y,size,m,t){
- const u=sat(t/.6),roll=PI*1.65*(1-u)**2;
- const flip=cos(roll),side=abs(sin(roll));
- ctx.save();ctx.translate(x,y-28*size*sin(PI*u));ctx.rotate(-.43*(1-u));
- if(side>.02){
-  const w=96*size*abs(flip)+9*size*side;
-  const silver=ctx.createLinearGradient(0,-98*size,0,98*size);
-  ['#565164',white,'#b1968a','#312839',white].forEach((c,j)=>silver.addColorStop(j/4,c));
-  box(-w,-98*size,2*w,196*size,w,silver)
- }
- ctx.scale(flip,1);
- medal(i,0,0,size,m);ctx.restore();
- glimmer(x+65*size,y-70*size,34*size*sin(PI*sm((u-.43)*1.8)),designs[i].tone[1])
-}
 // Only use observations in the current v2 result. Never look at quiz choices or previous runs.
 function sampleHighlights(d){
- const {top,replyTop,memories:m}=d, awards=[],cells=[];
- const likes=d.win?.likes,replyLikes=d.reply?.likes;
+ const {top,replyTop,memories:m}=d, cells=[];
+ const replyLikes=d.reply?.likes;
  const excerpts=top.map(p=>p.text).filter(Boolean);
  const weekends=top.filter(p=>[0,6].includes(new Date(p.date).getUTCDay())).length;
  const faces=excerpts.filter(text=>/\p{Extended_Pictographic}/u.test(text)).length;
  const question=excerpts.filter(text=>/[?？]/.test(text)).length;
- const laugh=replyTop.filter(p=>/ㅋ{2,}|ㅎ{2,}|🤣|😂/.test(p.text)).length;
  const kk=replyTop.filter(p=>/ㅋ{2,}/.test(p.text)).length;
  const doubleDigits=top.filter(p=>p.likes>=10&&p.likes<100).length;
  const likesKnown=top.length>0&&top.every(p=>p.likes!==null);
  const twice=m.day?.day||d.sameDay?.slice(5).replace('-','');
  const weekdays=new Set(top.map(p=>new Date(p.date).getUTCDay())).size;
- const hearts=top.filter(p=>p.likes>=10).length;
- function add(scene,style,name,caption){
-  awards.push({scene,style,name,caption,id:badgePaths[style]})
- }
- if(likes>=100)add(6,2,'하트 한 트럭','글 하나에 하트 '+fmt(likes)+'개');
- else if(hearts>=3)add(6,2,'하트 단골','하트 10개 이상 받은 글이 '+hearts+'편');
- if(replyLikes>=5)add(8,0,'답글도 통했다','답글 하나에 하트 '+fmt(replyLikes)+'개');
- else if(laugh>=2)add(8,0,'웃고 갈게요','웃음이 터진 답글 '+laugh+'개');
  function cell(name,test,why){cells.push({name,test,why:test===null?'확인할 수 없는 기록이야.':why})}
  cell('주말에도\n한마디',weekends>0,'주말에 쓴 글이 '+weekends+'편이야.');
  cell('두 자릿수\n하트',doubleDigits>0||(likesKnown?false:null),'하트를 10~99개 받은 글이 '+doubleDigits+'편이야.');
@@ -2204,32 +2117,14 @@ function sampleHighlights(d){
  if(m.capsule)deck.push('capsule');
  deck.push(11);
  if(deck.length>13)deck.splice(deck.indexOf('day'),1);
- return {deck,awards,cells,wins,inLine:new Set(wins.flat()),count:marks.size};
+ return {deck,cells,wins,inLine:new Set(wins.flat()),count:marks.size};
 }
 function highlights(d){
  if(d.rankMode)return sampleHighlights(d);
- const awards=[];
- function add(scene,style,name,caption){
-  awards.push({scene,style,name,caption,id:badgePaths[style]})
- }
  const dayMax=Math.max(0,...d.counts),weekDays=d.week.filter(Boolean).length;
  const r=d.replies,n=d.n,likes=d.win?.likes,replyViews=d.reply?.views;
  const [emoji,times]=d.emoji[0]||['',0];
  const extras=d.replyUncertain?'최소 ':'';
- if(r>=5&&d.ratio>.5)add(7,0,'답글에 진심','답글 '+extras+fmt(r)+'개');
- else if(n>=5&&d.upper!==null&&d.upper<=.25)add(7,0,'원글에 진심','원글 '+fmt(n)+'편');
- else if(r&&n===r&&!d.replyUncertain)add(7,0,'정확히 반반','원글 '+fmt(n)+'편  ·  답글 '+fmt(r)+'개');
- else if(r>=5&&d.type==='균형파')add(7,0,'주거니 받거니','원글 '+fmt(n)+'편  ·  답글 '+extras+fmt(r)+'개');
-
- if(d.streak>=7)add(2,1,'휴재가 뭐야?',fmt(d.streak)+'일 연속 연재');
- else if(dayMax>=3)add(2,1,'키보드 과열','하루에만 '+fmt(dayMax)+'편');
- else if(d.streak>=2)add(2,1,'다음 화 있음',fmt(d.streak)+'일 연속 연재');
- else if(d.rhythm&&d.peak<=5)add(3,1,'새벽반 반장',d.hour+'에 '+fmt(d.hours[d.peak])+'편');
-
- if(replyViews>=100000)add(8,2,'답글이 터졌다','답글 하나로 조회 '+fmt(replyViews)+'회');
- else if(likes>=100)add(6,2,'하트 한 트럭','글 하나에 하트 '+fmt(likes)+'개');
- else if(times>=3)add(9,2,'거의 내 서명',emoji+'  ×  '+fmt(times));
-
  const cells=[];
  function cell(name,test,why){cells.push({name,test,why:test===null?'이 기록은 확인할 수 없었어.':why})}
  const hourTotal=(a,b)=>d.timed?sum(d.hours.slice(a,b)):null;
@@ -2267,38 +2162,10 @@ function highlights(d){
   const index=main.indexOf(key);
   if(main.length>13&&index>=0)main.splice(index,1);
  }
- return {deck:main,awards,cells,wins,inLine:new Set(wins.flat()),count:marks.size}
+ return {deck:main,cells,wins,inLine:new Set(wins.flat()),count:marks.size}
 }
 let results=highlights(data);
 const bingoLabel=()=>results.wins.length+'빙고!';
-function awardStamp(i,t,m,y){
- const a=results.awards.find(a=>a.scene===i);
- if(!a)return false;
- const tint=designs[a.style].tone[1];
- const name=i===9?a.name+'  ·  '+fmt(data.emoji[0][1])+'번':a.name;
- enter(t,.42,f=>{
-  const w=min(390,parts(name).length*23+87),x=(450-w)/2;
-  box(x,y-29,w,58,29,'#15121cf2',tint+'80',1.3);
-  spinMedal(a.style,x+25,y,.34+.06*sin(f*PI),m,t-.42);
-  spark(x+2,y-23,8,m);
-  txt(name,x+w/2+24,y+8,23,{weight:860,c:tint,fit:w-75})
- },12,.95);
- return true
-}
-function badgeScene(a,t,m,save){
- const tone=designs[a.style].tone,y=save?314:267;
- sky(m,114,371);bloom(225,y,226,tone[2]+'52');
- strand(t,m,y+19,1.5,2.9);
- if(!save)burst(t-.24,y,31);
- enter(t,0,f=>{
-  spinMedal(a.style,225,y+5*sin(m),1.35+.09*sin(f*PI),m,t);
-  spark(112,y-107,19,m);spark(331,y+87,16,m+2);spark(359,y-91,8,m+1)
- },26,.71);
- enter(t,.12,()=>{
-  mid(a.name,save?554:494,51,pearl,920);
-  mid(a.caption,save?615:548,24,tone[1],770)
- })
-}
 const boardY=244,boardStep=132;
 function bingoScene(t,m,mode='story'){
  const {cells,wins,inLine}=results;
@@ -2612,7 +2479,6 @@ function cardChoices(){
  }
  if(data.title!==data.nickname)cards.push({id:'type',name:'내 유형',line:data.title});
  if(results.wins.length)cards.push({id:'bingo',name:'빙고',line:bingoLabel()});
- for(const a of results.awards)cards.push({id:a.id,name:a.name,line:a.caption});
  for(const id of [6,3,4,5,0,1]){
   if(disabled(id))continue;
   const line=id>=2?recordLine(id):crop((id===0?data.win:data.reply).text,23);
@@ -2710,8 +2576,6 @@ function captureStory(scene){
    logo(27,38,35,white);
    label(data.handle,75,65,18,pearl,'left',245);
    bold('2026',420,65,17,{...right,c:white});
-   const scope=data.rankMode&&scene===1?'':scopeLabel(scene,true);
-   if(scope)label(scope,27,762,15,muted);
    label(handleBy,423,762,15,muted,'right')
   }
   return new Promise((resolve,reject)=>out.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'));
@@ -2839,8 +2703,7 @@ function setOver(id){
 function buildUI(){
  ui.replaceChildren();postAnchor=null;linkSettled=false;over=-1;const i=current;
  prev.hidden=!i;next.hidden=i===11||!i;
- const qualifier=i?scopeLabel(i===11?poster:i):'',scope=qualifier?qualifier+(qualifier.endsWith('로 본')?' ':'. '):'';
- const badge=results.awards.find(a=>a.scene===i&&!(i===9&&guessing()));
+ const scope=i===1&&data.rankMode?coverSample()+' ':'';
  const card=i===11?cardChoices().find(c=>c.id===poster):null;
  const rankedPost=i===6?data.win:i===8?data.reply:null;
  const rankMetric=i===6||data.replyLikes?rankedPost?.likes:rankedPost?.views;
@@ -2849,7 +2712,7 @@ function buildUI(){
   data.memories[i]?allNames[i]+'. '+memorySummary(i):i==='bingo'?bingoLabel():i===9&&guessing()?'내가 가장 많이 쓴 이모지를 골라 보세요.':srTitles()[i];
  const judged=i===9&&emojiGuess!==null||i===6&&selected!==null;
  const feedback=judged?((i===9?emojiCorrect():postCorrect())?'정답! ':'아쉬워요. '):'';
- sr.textContent=(i?(results.deck.indexOf(i)+1)+' / '+results.deck.length+'. ':'')+scope+feedback+announcement+(badge?' '+badge.name:'');
+ sr.textContent=(i?(results.deck.indexOf(i)+1)+' / '+results.deck.length+'. ':'')+scope+feedback+announcement;
  function button(label,x,y,w,h,fn,id=-1,hit=true){
   let b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.className=hit?'hit':'';
   Object.assign(b.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
@@ -2872,13 +2735,14 @@ function buildUI(){
   let p=i===6?data.win:data.reply;
   const link=postLink(p),details=data.rankMode||i===6&&hasDetails();
   const label=data.rankMode?rankDetailsLabel(i):'사진과 반응 보기';
-  if(details)button(label,link?33:136,647,178,52,()=>data.rankMode?showRanking(i):sheet('인기 글의 사진과 반응',detailsText()));
+  const {left,right,y}=postLayout(i,link&&details);
+  if(details)button(label,left,y,178,52,()=>data.rankMode?showRanking(i):sheet('인기 글의 사진과 반응',detailsText()));
   if(link){
-   const x=details?239:136;
+   const x=right;
    const a=document.createElement('a');
    a.className='hit';a.setAttribute('aria-label',postAction);
    a.href=link;a.target='_blank';a.rel='noopener noreferrer';
-   Object.assign(a.style,{left:x/W*100+'%',top:647/H*100+'%',width:178/W*100+'%',height:52/H*100+'%'});
+   Object.assign(a.style,{left:x/W*100+'%',top:y/H*100+'%',width:178/W*100+'%',height:52/H*100+'%'});
    postAnchor=a;ui.append(a)
   }
  }
@@ -2931,9 +2795,8 @@ function go(i){
  current=i;centerLight();
  if(!i||!deck.includes(5)||pos<=deck.indexOf(5))selected=null;
  if(!deck.includes(9)||pos<deck.indexOf(9)){emojiGuess=null;emojiRevealed=false}
- const badgeRoute=badgePaths.indexOf(location.hash.slice(1));
  const hash=location.hash.slice(1);
- if((!i&&(hash==='demo'||hash==='new'))||(Object.hasOwn(memoryNames,hash)&&hash!==i)||(badgeRoute>=0&&i!==results.awards.find(a=>a.id===badgePaths[badgeRoute])?.scene))clearRoute();
+ if((!i&&(hash==='demo'||hash==='new'))||(Object.hasOwn(memoryNames,hash)&&hash!==i)||(legacyScenes.has(hash)&&i!==legacyScenes.get(hash)))clearRoute();
  if(isDemo&&['#result','#bingo','#bingo/play'].includes(location.hash)){
   if(i==='bingo'||i===11)history.replaceState(null,'','#'+(i===11?'result':i));
   else clearRoute()
@@ -2946,14 +2809,33 @@ function step(d){
  go(results.deck[results.deck.indexOf(current)+d]??0)
 }
 prev.onclick=()=>step(-1);next.onclick=()=>step(1);
-let down=null,swiped=false;
-ui.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];swiped=false});
+// Only deliberate taps activate a control. A drag returning to its start isn't a tap.
+let down=null,dragged=false;
+ui.addEventListener('dragstart',e=>e.preventDefault());
+ui.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ dragged=false;
+ down={id:e.pointerId,x:e.clientX,y:e.clientY};
+ if(e.pointerType==='mouse'&&e.isTrusted)e.target.setPointerCapture(e.pointerId)
+});
+function trackDrag(e){
+ if(down&&e.pointerId===down.id&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>9)dragged=true
+}
+ui.addEventListener('pointermove',trackDrag);
+ui.addEventListener('pointercancel',e=>{
+ if(e.pointerId===down?.id){down=null;dragged=true}
+});
 ui.addEventListener('pointerup',e=>{
- if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;
- if(current&&abs(dx)>38&&abs(dx)>1.32*abs(dy)){swiped=true;step(dx>0?-1:1)}
+ if(e.pointerId!==down?.id)return;
+ trackDrag(e);
+ const dx=e.clientX-down.x,dy=e.clientY-down.y;
+ down=null;
+ if(current&&abs(dx)>=30&&abs(dx)>1.3*abs(dy))step(dx>0?-1:1)
 });
 ui.addEventListener('click',e=>{
- if(swiped&&e.detail){e.stopPropagation();e.preventDefault();swiped=false;return}
+ if(dragged&&(e.detail||e.pointerType||e.sourceCapabilities?.firesTouchEvents)){
+  e.preventDefault();e.stopPropagation();return
+ }
  if(e.target!==ui||!current)return;
  const r=ui.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
  if(y<.048){
@@ -2961,8 +2843,8 @@ ui.addEventListener('click',e=>{
   go(deck[min(deck.length-1,max(0,Math.floor((x*W-26)*deck.length/398)))]);
   return
  }
- if(current===11&&x>.32)return;
- step(x<.33?-1:1)
+ if(x<.25)step(-1);
+ else if(x>.75||current===1&&y>.88)step(1)
 },true);
 addEventListener('keydown',e=>{
  if(drawer.open)return;
@@ -2973,19 +2855,20 @@ media.addEventListener('change',()=>{centerLight();drawNow()});
 function clearRoute(){
  if(location.hash)history.replaceState(null,'',location.pathname+location.search)
 }
+// Legacy bookmarks still open the corresponding record.
+const legacyScenes=new Map([['badges',7],['badges/streak',2],['badges/likes',6]]);
 function routePreview(initial=false){
  const id=location.hash.slice(1);
  if(drawer.open)drawer.close();
- const idx=badgePaths.indexOf(id);
+ const direct=legacyScenes.get(id);
  const isBingo=id==='bingo'||id==='bingo/play';
- const result=id==='result'||idx>=0||isBingo;
+ const result=id==='result'||direct!==undefined||isBingo;
  previous=null;
  const memory=Object.hasOwn(memoryNames,id);
  if(id==='demo'||result||id==='new'||memory){
   data=normalize(result?demo:yearDemo);data.previewOnly=id==='new';
   isDemo=true;poster=2;selected=null;emojiGuess=null;emojiRevealed=false
  }
- const direct=idx>=0?highlights(data).awards.find(a=>a.id===id)?.scene:null;
  go(direct??(isBingo?'bingo':result?11:id==='demo'?1:memory?id:id==='new'?'day':0));
  if(still)return;
  if(id==='muse'||id==='prompt')clearRoute();

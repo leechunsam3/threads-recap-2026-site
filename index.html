@@ -31,12 +31,14 @@ nav button[hidden]{display:none}
 #ui a{-webkit-user-drag:none}
 #ui>.creator-profile{left:24%;width:52%}
 #ui{container-type:inline-size}
-#ui>.example{left:50%;top:81.75%;transform:translateX(-50%);width:max-content;height:5.5%;padding:0 4px;border-radius:4px;letter-spacing:-.03em;line-height:1.25;outline-offset:-1px;color:#ffaf87;font-size:max(14px,4cqw);font-weight:750}
-#ui>.example+.creator-profile{top:87.25%;bottom:5%}
+#ui>.example{left:50%;top:85.25%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.5em;width:max-content;height:clamp(30px,4.75%,40px);padding:0 .8em;letter-spacing:-.03em;line-height:1.25;color:#ffaf87;font-size:clamp(14px,4cqw,20px);font-weight:750}
+#ui>.example svg{width:1.22em;height:1.22em;pointer-events:none}
 #ui>.privacy{left:91.33%;top:5.875%;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;display:grid;place-items:center;color:#b7b4c1;outline-offset:-4px}
 #ui>.privacy svg{width:clamp(18px,4.6cqw,22px);pointer-events:none}
-#ui>:is(.privacy,.example){transition:color .16s}
-#ui>:is(.privacy,.example):is(:hover,:focus-visible){color:#fff8f1}
+#ui>:is(.privacy,.example){transition:color .16s,background-color .16s}
+#ui>.privacy:is(:hover,:focus-visible){color:#fff8f1}
+@media(hover:hover){#ui>.example:hover{background:#fff1}}
+#ui>.example:is(:focus-visible,:active){background:#fff1}
 #ui>:is(.privacy,.example):active{color:#ff936e}
 @media(prefers-reduced-motion:no-preference){
  #ui>.example{animation:homeText .4s ease-out .48s backwards}
@@ -2407,10 +2409,7 @@ function paint(i,t,m,save=false){
  if(i==='bingo'){pageBase(m);bingoScene(t,m,save?'save':'story')}
  else if(data.memories[i]){pageBase(m);memoryScene(i,t,m,!save)}
  else scenes[i](t,m,save);
- if(!save&&(i===0||i===11))enter(t,.6,()=>{
-  if(i===0)ctx.translate(0,-40);
-  creatorSignature(m)
- },10,1);
+ if(!save&&(i===0||i===11))enter(t,.6,()=>creatorSignature(m),10,1);
  header(i,save,t);noise()
 }
 
@@ -3260,7 +3259,7 @@ function buildUI(){
   button('Muse로 시작하기',32,515+homeActionOffset,386,68,startGuide);
   button(jsonAction,32,595+homeActionOffset,386,62,()=>openInput());
   const example=homeButton('example',()=>{isDemo=true;data=normalize(chunsamDemo);poster=2;go(1)});
-  example.textContent='예시 보기';
+  example.innerHTML='<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="currentColor" opacity=".15"/><path d="M8 6l8 5-8 5Z" fill="currentColor"/></svg>예시 보기';
   addCreatorLink();
   return
  }
@@ -3353,20 +3352,23 @@ function step(d){
 }
 prev.onclick=()=>step(-1);next.onclick=()=>step(1);
 // Only deliberate taps activate a control. A drag returning to its start isn't a tap.
-let down=null,dragged=false;
+let down=null,skipTap=false;
 ui.addEventListener('dragstart',e=>e.preventDefault());
 ui.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0)return;
- dragged=false;
+ // Mobile browsers can redirect a tap in the gap to the nearest button.
+ // Check the original point before the browser adjusts the click coordinates.
+ skipTap=!current&&e.pointerType==='touch'&&e.target!==ui&&
+  !e.target.contains(document.elementFromPoint(e.clientX,e.clientY));
  down={id:e.pointerId,x:e.clientX,y:e.clientY};
  if(e.pointerType==='mouse'&&e.isTrusted)e.target.setPointerCapture(e.pointerId)
 });
 function trackDrag(e){
- if(down&&e.pointerId===down.id&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>9)dragged=true
+ if(down&&e.pointerId===down.id&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>9)skipTap=true
 }
 ui.addEventListener('pointermove',trackDrag);
 ui.addEventListener('pointercancel',e=>{
- if(e.pointerId===down?.id){down=null;dragged=true}
+ if(e.pointerId===down?.id){down=null;skipTap=true}
 });
 ui.addEventListener('pointerup',e=>{
  if(e.pointerId!==down?.id)return;
@@ -3376,7 +3378,7 @@ ui.addEventListener('pointerup',e=>{
  if(current&&abs(dx)>=30&&abs(dx)>1.3*abs(dy))step(dx>0?-1:1)
 });
 ui.addEventListener('click',e=>{
- if(dragged&&(e.detail||e.pointerType||e.sourceCapabilities?.firesTouchEvents)){
+ if(skipTap&&(e.detail||e.pointerType||e.sourceCapabilities?.firesTouchEvents)){
   e.preventDefault();e.stopPropagation();return
  }
  if(e.target!==ui||!current)return;

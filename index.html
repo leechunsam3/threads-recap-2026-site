@@ -801,7 +801,7 @@ function detailsText(){
 }
 const posterLabels=['인기 글','내 답글','활동 기록','누적 조회','연속 기록','최애 이모지','답글 비중'];
 function recordLine(j){
- if(j===2&&data.memories.league)return rankingLine(data.memories.league);
+ if(j===2&&data.memories.league)return '';
  if(data.rankMode)return j===2?rankRecordLine():'';
  const d=data,posts='원글 '+fmt(d.n)+'편';
  if(j===3)return d.viewsN?'원글 '+fmt(d.viewsN)+'편  ·  조회 '+fmt(d.views)+'회':'';
@@ -2369,9 +2369,11 @@ function posterCard(t,m,save){
  else if(poster==='bingo')bingoScene(t,m,save?'save':'preview');
  else if(poster==='type')typeCard(t,m,save);
  else{
-  sky(m,78,save?356:240);emblem(m,t,save?277:244,save?1.03:.87);
-  enter(t,.21,()=>mid(d.nickname,save?524:449,56,white,920,395));
-  enter(t,.34,()=>{
+  const line=v?'':recordLine(poster);
+  const offset=v||line?0:(save?38:28);
+  sky(m,78,save?356:240);emblem(m,t,(save?277:244)+offset,save?1.03:.87);
+  enter(t,.21,()=>mid(d.nickname,(save?524:449)+offset,56,white,920,395));
+  if(v||line)enter(t,.34,()=>{
    if(v){
     const photo=poster===0&&v.photoLine;
     if(photo){
@@ -2380,7 +2382,7 @@ function posterCard(t,m,save){
     }else mid(crop(v.text,21),save?610:511,24,pearl,830,380);
     const metric=poster===0||data.replyLikes?v.likes:v.views;
     if(metric!==null)mid(poster===0||data.replyLikes?'좋아요 '+fmt(metric)+'개':'내 답글 조회 '+fmt(metric)+'회',photo?(save?684:565):(save?650:549),19,tangerine,790)
-   }else mid(recordLine(poster),save?611:522,26,tangerine,815)
+   }else mid(line,save?611:522,26,tangerine,815)
   });
  }
  enter(t,0,()=>shareHeader(save));
@@ -2991,7 +2993,7 @@ function posterOptions(){
  for(const {id,name,line} of cardChoices()){
   const b=document.createElement('button'),title=document.createElement('div'),s=document.createElement('span');
   title.textContent=id==='bingo'?line:name;
-  if(id!=='bingo'){s.textContent=line;title.append(s)}
+  if(id!=='bingo'){s.textContent=line||data.nickname;title.append(s)}
   b.append(title,document.createElement('i'));
   b.dataset.j=id;
   b.onclick=()=>{pending=id;update()};list.append(b)
@@ -3286,7 +3288,7 @@ function buildUI(){
  const card=i===11?cardChoices().find(c=>c.id===poster):null;
  const rankedPost=i===6?data.win:i===8?data.reply:null;
  const rankMetric=i===6||data.replyLikes?rankedPost?.likes:rankedPost?.views;
- const announcement=i===1&&data.rankMode?'나의 스레드 결산. '+data.handle:card?[data.handle,typeof poster==='number'?data.nickname:card.name,card.line].join('. '):
+ const announcement=i===1&&data.rankMode?'나의 스레드 결산. '+data.handle:card?[data.handle,typeof poster==='number'?data.nickname:card.name,card.line].filter(Boolean).join('. '):
   data.rankMode&&rankedPost?[rankHeading(i),rankedPost.text,i===6&&rankedPost.photoLine?'사진 '+rankedPost.photoLine:'',rankMetric===null||i===6&&!data.postsRanked?'':fmt(rankMetric)+(i===6||data.replyLikes?'개':'회')].filter(Boolean).join('. '):
   data.memories[i]?memoryTitle(i)+'. '+memorySummary(i):i==='bingo'?bingoLabel():i===9&&guessing()?'내가 가장 많이 쓴 이모지를 골라 보세요.':srTitles()[i];
  const judged=i===9&&emojiGuess!==null||i===6&&selected!==null;

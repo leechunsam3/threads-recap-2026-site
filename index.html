@@ -30,6 +30,18 @@ nav button[hidden]{display:none}
 #ui .story-arrow{width:max(44px,11.56%);height:max(44px,6.5%);transform:translate(-50%,-50%)}
 #ui a{-webkit-user-drag:none}
 #ui>.creator-profile{left:24%;width:52%}
+#ui{container-type:inline-size}
+#ui>.home-text{left:50%;transform:translateX(-50%);width:max-content;padding:0 4px;border-radius:4px;letter-spacing:-.03em;line-height:1.25;transition:color .16s;outline-offset:-1px}
+#ui>.example{top:81.75%;height:5.5%;color:#ffaf87;font-size:max(14px,4cqw);font-weight:750}
+#ui>.example+.creator-profile{top:87.25%;bottom:5%}
+#ui>.privacy{bottom:.75%;height:4.25%;color:#aba7b4;font-size:max(11px,2.95cqw);font-weight:560;text-decoration:underline;text-underline-offset:.2em}
+#ui>.home-text:is(:hover,:focus-visible){color:#fff8f1}
+#ui>.home-text:active{color:#ff936e}
+@media(prefers-reduced-motion:no-preference){
+ #ui>.home-text{animation:homeText .4s ease-out .48s backwards}
+ #ui>.privacy{animation-delay:.68s}
+}
+@keyframes homeText{from{opacity:0;translate:0 5px}}
 body{background:radial-gradient(ellipse at 47% 42%,#2b222e,transparent 65%),#0d0d10}
 [hidden]{display:none!important}
 dialog{color:#fff8f1;background:#101014;border:1px solid #ffffff26;padding:0;max-width:434px;width:calc(100% - 28px);margin:auto;border-radius:30px;box-shadow:0 32px 94px #0009;overflow:hidden;max-height:none;letter-spacing:-.022em}
@@ -1365,14 +1377,8 @@ function header(i,save,t){
  }
  if(i===11)return;
  logo(27,i?43:28,35,white);
- bold('2026',i?421:383,i?69:54,18,{...right,c:white,ls:-.03});
- if(!i){
-  ctx.save();
-  ctx.strokeStyle=muted;ctx.lineWidth=1.7;
-  ctx.beginPath();ctx.arc(411,47,10.5,0,PI*2);ctx.stroke();
-  ring(411,43,1.4,muted);line(411,46,411,53,muted,2.3);
-  ctx.restore();return
- }
+ bold('2026',421,i?69:54,18,{...right,c:white,ls:-.03});
+ if(!i)return;
  if(i!=='league'&&isDemo)mid('예시',68,16,muted,690);
  if(i!==1&&i!=='league')enter(t,(i===6||i===8) ? .65 : .19,()=>mid(data.handle,764,16,muted,720),10,1,.31)
 }
@@ -1404,8 +1410,9 @@ function emblem(m,t,y,scale=1){
 }
 const museLogo=new Path2D('M3 22C6 13 10 6 12 6c3 0-2 12-2 17C14 14 18 8 20 8c3 0-2 12-2 15 4-8 8-13 10-12 2 1-5 13 0 14');
 const jsonAction='답변 붙여넣기';
-const exampleAction='예시 보기';
+const homeActionOffset=-14;
 function homeActions(t,m){
+ ctx.save();ctx.translate(0,homeActionOffset);
  enter(t,.32,()=>{
   const g=ctx.createLinearGradient(30,510,397,582);
   g.addColorStop(0,'#fffcf6');g.addColorStop(.62,'#fff4e9');g.addColorStop(1,'#ffdcbf');
@@ -1421,12 +1428,7 @@ function homeActions(t,m){
   label(jsonAction,109,634,21,pearl);
   arrow(380,626,muted,0,.9)
  },20);
- enter(t,.48,()=>{
-  ring(177,695,11,'#ffb98f24');
-  ctx.beginPath();ctx.moveTo(174,690);ctx.lineTo(182,695);ctx.lineTo(174,700);ctx.closePath();
-  ctx.fillStyle=tangerine;ctx.fill();
-  label(exampleAction,198,702,18,tangerine)
- })
+ ctx.restore()
 }
 function home(t,m){
  pageBase(m);sky(m,46,256);emblem(m,t,174,.88);
@@ -2405,7 +2407,10 @@ function paint(i,t,m,save=false){
  if(i==='bingo'){pageBase(m);bingoScene(t,m,save?'save':'story')}
  else if(data.memories[i]){pageBase(m);memoryScene(i,t,m,!save)}
  else scenes[i](t,m,save);
- if(!save&&(i===0||i===11))enter(t,.6,()=>creatorSignature(m),10,1);
+ if(!save&&(i===0||i===11))enter(t,.6,()=>{
+  if(i===0)ctx.translate(0,-40);
+  creatorSignature(m)
+ },10,1);
  header(i,save,t);noise()
 }
 
@@ -3114,7 +3119,7 @@ let usageOff=false;
 try{usageOff=localStorage.getItem(usageKey)==='1'}catch{}
 let stopRecapStats=()=>{};
 function usageSettings(){
- view('privacy','개인정보와 이용 통계','붙여넣은 답변은 이 기기에서 처리해요. Google 애널리틱스는 쿠키로 방문과 리캡 생성·저장 횟수 등을 집계해요. 아이디, 글, 순위는 보내지 않아요.','Threads Recap');
+ view('privacy','개인정보 처리방침','붙여넣은 답변은 이 기기에서 처리해요. Threads 아이디, 글, 순위는 Google 애널리틱스에 보내지 않아요.\n\nGoogle 애널리틱스는 쿠키와 기기 정보를 이용해 방문, 리캡 생성, 저장 횟수 등을 집계해요. 통계 설정은 이 브라우저에 저장돼요.','Threads Recap');
  el('privacyInfo').hidden=false;
  nextButton('확인',()=>drawer.close());
  if(navigator.globalPrivacyControl||navigator.doNotTrack==='1'){
@@ -3240,11 +3245,16 @@ function buildUI(){
   b.onclick=fn;b.onpointerenter=()=>setOver(id);b.onpointerleave=()=>setOver(-1);ui.appendChild(b);return b
  }
  if(!i){
-  button('Muse로 시작하기',32,515,386,68,startGuide);
-  button(jsonAction,32,595,386,62,()=>openInput());
-  button(exampleAction,131,663,188,60,()=>{isDemo=true;data=normalize(chunsamDemo);poster=2;go(1)});
+  function textButton(label,style,action){
+   const b=document.createElement('button');
+   b.type='button';b.textContent=label;b.className='home-text '+style;b.onclick=action;
+   ui.append(b)
+  }
+  button('Muse로 시작하기',32,515+homeActionOffset,386,68,startGuide);
+  button(jsonAction,32,595+homeActionOffset,386,62,()=>openInput());
+  textButton('예시 보기','example',()=>{isDemo=true;data=normalize(chunsamDemo);poster=2;go(1)});
   addCreatorLink();
-  button('개인정보와 이용 통계',383,19,56,56,usageSettings,undefined,false);
+  textButton('개인정보 처리방침','privacy',usageSettings);
   return
  }
  if(i==='league')button('순위 자세히 보기',138,707,174,56,showLeague,'league',false);

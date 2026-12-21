@@ -34,11 +34,9 @@ nav button[hidden]{display:none}
 #ui>.home-text{left:50%;transform:translateX(-50%);width:max-content;padding:0 4px;border-radius:4px;letter-spacing:-.03em;line-height:1.25;transition:color .16s;outline-offset:-1px}
 #ui>.example{top:81.75%;height:5.5%;color:#ffaf87;font-size:max(14px,4cqw);font-weight:750}
 #ui>.example+.creator-profile{top:87.25%;bottom:5%}
-#ui>.privacy{bottom:.75%;height:4.25%;display:flex;align-items:center;color:#aaa6b1;font-size:max(11px,2.95cqw);font-weight:520}
-#usageNotice::after{content:"";display:inline-block;width:2px;height:2px;margin:0 8px 0 10px;vertical-align:middle;border-radius:50%;background:currentColor}
-#ui .policy{height:100%;padding:0 2px;font:inherit;letter-spacing:inherit;text-decoration:underline;text-underline-offset:.22em;text-decoration-color:#aaa6b180;outline-offset:-1px;transition:color .16s}
-#ui :is(.example,.policy):is(:hover,:focus-visible){color:#fff8f1}
-#ui :is(.example,.policy):active{color:#ff936e}
+#ui>.privacy{bottom:.75%;height:4.25%;color:#aba7b4;font-size:max(11px,2.95cqw);font-weight:560;text-decoration:underline;text-underline-offset:.2em}
+#ui>.home-text:is(:hover,:focus-visible){color:#fff8f1}
+#ui>.home-text:active{color:#ff936e}
 @media(prefers-reduced-motion:no-preference){
  #ui>.home-text{animation:homeText .4s ease-out .48s backwards}
  #ui>.privacy{animation-delay:.68s}
@@ -3121,7 +3119,6 @@ let usageOff=false;
 try{usageOff=localStorage.getItem(usageKey)==='1'}catch{}
 let stopRecapStats=()=>{};
 const trackingDeclined=()=>navigator.globalPrivacyControl||navigator.doNotTrack==='1';
-const usageNoticeText=()=>usageOff||trackingDeclined()?'Google 애널리틱스 꺼짐':'Google 애널리틱스 사용';
 function usageSettings(){
  view('privacy','개인정보 처리방침','붙여넣은 답변은 이 기기에서 처리해요. Threads 아이디, 글, 순위는 Google 애널리틱스에 보내지 않아요.\n\nGoogle 애널리틱스는 쿠키와 기기 정보를 이용해 방문, 리캡 생성, 저장 횟수 등을 집계해요. 통계 설정은 이 브라우저에 저장돼요.','Threads Recap');
  el('privacyInfo').hidden=false;
@@ -3137,7 +3134,6 @@ function usageSettings(){
   let remembered=true;
   try{localStorage.setItem(usageKey,usageOff?'1':'0')}catch{remembered=false}
   if(!remembered&&wasOff)usageOff=true;
-  el('usageNotice').textContent=usageNoticeText();
   if(usageOff)stopRecapStats();
   if(wasOff&&remembered){location.reload();return}
   usageSettings();
@@ -3251,21 +3247,16 @@ function buildUI(){
   b.onclick=fn;b.onpointerenter=()=>setOver(id);b.onpointerleave=()=>setOver(-1);ui.appendChild(b);return b
  }
  if(!i){
-  function textButton(label,style,action,parent=ui){
+  function textButton(label,style,action){
    const b=document.createElement('button');
-   b.type='button';b.textContent=label;b.className=style;b.onclick=action;
-   parent.append(b)
+   b.type='button';b.textContent=label;b.className='home-text '+style;b.onclick=action;
+   ui.append(b)
   }
   button('Muse로 시작하기',32,515+homeActionOffset,386,68,startGuide);
   button(jsonAction,32,595+homeActionOffset,386,62,()=>openInput());
-  textButton('예시 보기','home-text example',()=>{isDemo=true;data=normalize(chunsamDemo);poster=2;go(1)});
+  textButton('예시 보기','example',()=>{isDemo=true;data=normalize(chunsamDemo);poster=2;go(1)});
   addCreatorLink();
-  const footer=document.createElement('footer'),notice=document.createElement('span');
-  footer.className='home-text privacy';
-  notice.id='usageNotice';notice.textContent=usageNoticeText();
-  footer.append(notice);
-  textButton('개인정보 처리방침','policy',usageSettings,footer);
-  ui.append(footer);
+  textButton('개인정보 처리방침','privacy',usageSettings);
   return
  }
  if(i==='league')button('순위 자세히 보기',138,707,174,56,showLeague,'league',false);

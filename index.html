@@ -31,15 +31,15 @@ nav button[hidden]{display:none}
 #ui a{-webkit-user-drag:none}
 #ui>.creator-profile{left:24%;width:52%}
 #ui{container-type:inline-size}
-#ui>.home-text{left:50%;transform:translateX(-50%);width:max-content;padding:0 4px;border-radius:4px;letter-spacing:-.03em;line-height:1.25;transition:color .16s;outline-offset:-1px}
-#ui>.example{top:81.75%;height:5.5%;color:#ffaf87;font-size:max(14px,4cqw);font-weight:750}
+#ui>.example{left:50%;top:81.75%;transform:translateX(-50%);width:max-content;height:5.5%;padding:0 4px;border-radius:4px;letter-spacing:-.03em;line-height:1.25;outline-offset:-1px;color:#ffaf87;font-size:max(14px,4cqw);font-weight:750}
 #ui>.example+.creator-profile{top:87.25%;bottom:5%}
-#ui>.privacy{bottom:.75%;height:4.25%;color:#aba7b4;font-size:max(11px,2.95cqw);font-weight:560;text-decoration:underline;text-underline-offset:.2em}
-#ui>.home-text:is(:hover,:focus-visible){color:#fff8f1}
-#ui>.home-text:active{color:#ff936e}
+#ui>.privacy{left:91.33%;top:5.875%;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;display:grid;place-items:center;color:#b7b4c1;outline-offset:-4px}
+#ui>.privacy svg{width:clamp(18px,4.6cqw,22px);pointer-events:none}
+#ui>:is(.privacy,.example){transition:color .16s}
+#ui>:is(.privacy,.example):is(:hover,:focus-visible){color:#fff8f1}
+#ui>:is(.privacy,.example):active{color:#ff936e}
 @media(prefers-reduced-motion:no-preference){
- #ui>.home-text{animation:homeText .4s ease-out .48s backwards}
- #ui>.privacy{animation-delay:.68s}
+ #ui>.example{animation:homeText .4s ease-out .48s backwards}
 }
 @keyframes homeText{from{opacity:0;translate:0 5px}}
 body{background:radial-gradient(ellipse at 47% 42%,#2b222e,transparent 65%),#0d0d10}
@@ -1377,7 +1377,7 @@ function header(i,save,t){
  }
  if(i===11)return;
  logo(27,i?43:28,35,white);
- bold('2026',421,i?69:54,18,{...right,c:white,ls:-.03});
+ bold('2026',i?421:386,i?69:54,18,{...right,c:white,ls:-.03});
  if(!i)return;
  if(i!=='league'&&isDemo)mid('예시',68,16,muted,690);
  if(i!==1&&i!=='league')enter(t,(i===6||i===8) ? .65 : .19,()=>mid(data.handle,764,16,muted,720),10,1,.31)
@@ -3247,16 +3247,21 @@ function buildUI(){
   b.onclick=fn;b.onpointerenter=()=>setOver(id);b.onpointerleave=()=>setOver(-1);ui.appendChild(b);return b
  }
  if(!i){
-  function textButton(label,style,action){
+  function homeButton(style,action){
    const b=document.createElement('button');
-   b.type='button';b.textContent=label;b.className='home-text '+style;b.onclick=action;
-   ui.append(b)
+   b.type='button';b.className=style;b.onclick=action;
+   ui.append(b);return b
   }
+  const info=homeButton('privacy',usageSettings);
+  info.title='개인정보 처리방침 및 데이터 이용 방식';
+  info.setAttribute('aria-label',info.title);
+  info.setAttribute('aria-haspopup','dialog');
+  info.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="7.6" r="1.35" fill="currentColor"/><path d="M12 11.4v5.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   button('Muse로 시작하기',32,515+homeActionOffset,386,68,startGuide);
   button(jsonAction,32,595+homeActionOffset,386,62,()=>openInput());
-  textButton('예시 보기','example',()=>{isDemo=true;data=normalize(chunsamDemo);poster=2;go(1)});
+  const example=homeButton('example',()=>{isDemo=true;data=normalize(chunsamDemo);poster=2;go(1)});
+  example.textContent='예시 보기';
   addCreatorLink();
-  textButton('개인정보 처리방침','privacy',usageSettings);
   return
  }
  if(i==='league')button('순위 자세히 보기',138,707,174,56,showLeague,'league',false);

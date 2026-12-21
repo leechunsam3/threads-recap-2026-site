@@ -227,7 +227,7 @@ dialog a::after,#primary.nextStep::after{content:"";display:inline-block;backgro
  </div>
  <section id="content">
  <h2 tabindex="-1" id="heading"></h2><p id="desc"></p>
- <a id="privacyInfo" href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer" hidden>Google의 데이터 이용 방식 ↗</a>
+ <a id="privacyInfo" href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer" hidden>Google의 데이터 이용 방식</a>
  <div id="account" hidden>
   <a href="https://muse.ai/chat" target="_blank" rel="noopener noreferrer">Muse 로그인</a>
   <a href="https://accountscenter.instagram.com/profiles/" target="_blank" rel="noopener noreferrer">계정 센터</a>
@@ -3149,32 +3149,19 @@ const trackRecap=(()=>{
   const frame=document.createElement('iframe');
   frame.hidden=true;
   frame.referrerPolicy='no-referrer';
-  frame.srcdoc='<meta name="referrer" content="no-referrer"><base href="'+site+'"><title>Threads Recap 2026</title>';
+  // The Google tag needs an HTTPS document. An about:srcdoc frame loads it
+  // without sending events. Initialize its configuration within the same realm.
+  frame.src=site+'stats.html';
   const pending=[];
   send=name=>pending.push(name);
   frame.addEventListener('load',()=>{
+   send=disabled;
    try{
-    const win=frame.contentWindow,doc=win.document;
-    win.dataLayer=[];
-    function tag(){win.dataLayer.push(arguments)}
-    tag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-    tag('js',new Date());
-    tag('config',gaMeasurementId,{
-     send_page_view:false,page_location:site,page_title:'Threads Recap 2026',page_referrer:'',
-     cookie_domain:'none',cookie_path:'/threads-recap-2026-site/',
-     allow_google_signals:false,allow_ad_personalization_signals:false
-    });
-    send=name=>tag('event',name,{send_to:gaMeasurementId});
-    send('page_view');
-    pending.forEach(send);
-    pending.length=0;
-    const script=doc.createElement('script');
-    script.async=true;
-    script.referrerPolicy='no-referrer';
-    script.src='https://www.googletagmanager.com/gtag/js?id='+gaMeasurementId;
-    script.onerror=()=>{send=disabled};
-    doc.head.append(script)
+    if(usageOff)return;
+    send=frame.contentWindow.startAnalytics(gaMeasurementId)||disabled;
+    pending.forEach(send)
    }catch{send=disabled}
+   finally{pending.length=0}
   },{once:true});
   stopRecapStats=()=>{
    send=disabled;

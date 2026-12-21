@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<base href="https://leechunsam3.github.io/threads-recap-2026-site/">
+<title>Threads Recap 2026</title>
+<script>
+function startAnalytics(id){
+ if(window===window.top||location.protocol!=='https:'||!/^G-[A-Z0-9]{6,20}$/.test(id))return;
+ // Report the fixed app URL even when the tag reads location directly.
+ history.replaceState(null,'',document.baseURI);
+ window.dataLayer=[];
+ function tag(){window.dataLayer.push(arguments)}
+ tag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+ tag('set',{
+  page_location:document.baseURI,page_title:document.title,page_referrer:'',
+  cookie_domain:'none',cookie_path:'/threads-recap-2026-site/',
+  allow_google_signals:false,allow_ad_personalization_signals:false
+ });
+ tag('js',new Date());
+ // The configured Google tag sends the initial page_view automatically.
+ tag('config',id);
+ let blocked=false;
+ const send=name=>{if(!blocked)tag('event',name,{send_to:id})};
+ const script=document.createElement('script');
+ script.async=true;
+ script.referrerPolicy='no-referrer';
+ script.src='https://www.googletagmanager.com/gtag/js?id='+id;
+ script.onerror=()=>{blocked=true};
+ document.head.append(script);
+ return send
+}
+</script>
+</head>
+<body></body>
+</html>

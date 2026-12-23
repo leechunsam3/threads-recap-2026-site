@@ -243,6 +243,12 @@ dialog a::after,#primary.nextStep::after{content:"";display:inline-block;backgro
 #leagueCopy{color:#ffbd99;font-size:16px;min-height:44px;font-weight:750;padding:0}
 #leagueHelp textarea{height:clamp(112px,23dvh,180px);margin:7px 0 0}
 #drawer[data-view=input]:has(#leagueStatus:not([hidden])) #visual{display:none}
+#drawer[data-view=reward] #content{padding-top:9px}
+#drawer[data-view=reward] #desc{text-wrap:balance}
+#drawer[data-view=reward] #primary{background:linear-gradient(112deg,#fff8f1 25%,#ffe1c7 70%,#efdbff)}
+#drawer[data-view=reward] #extra{width:100%;justify-content:center;min-height:54px;margin-top:10px;border:1px solid #ffffff42;background:#ffffff09;border-radius:99px;color:#fff8f1;font-size:17px}
+#drawer[data-view=reward] #extra:hover{background:#ffffff12}
+@media(max-height:680px){#drawer[data-view=reward] #extra{min-height:50px}}
 </style>
 </head>
 <body>
@@ -3082,12 +3088,12 @@ function initGuide(){
 // Export in story order. Each capture is synchronous except PNG encoding, so the
 // visible poster and quiz state are restored before the browser can paint again.
 let savingScene=false;
-function captureStory(scene){
+function captureStory(scene,width=1080){
  const old={w:out.width,poster,selected,emojiGuess,emojiRevealed,...lightAim};
  try{
   savingScene=true;poster=2;selected=emojiGuess=null;emojiRevealed=true;
   lightAim.x=lightAim.y=0;
-  resize(1080);
+  resize(width);
   paint(scene,4,2,true);
   if(scene!==11){
    logo(27,38,35,white);
@@ -3132,7 +3138,7 @@ async function zipStories(files){
  end.setUint32(12,size,true);end.setUint32(16,offset,true);
  return new Blob([...local,...directory,end],{type:'application/zip'})
 }
-async function openGallery(){
+async function openGallery(width=1080){
  const deck=results.deck.slice(),files=[],urls=[];
  view('gallery','한 장씩 눌러 저장해요','','이미지 저장');
  const rev=screen,grid=el('gallery'),active=()=>screen===rev&&drawer.open;
@@ -3149,7 +3155,7 @@ async function openGallery(){
    primary.textContent='이미지 만드는 중  '+(i+1)+' / '+deck.length;
    await new Promise(requestAnimationFrame);
    if(!active())return;
-   const blob=await captureStory(scene);
+   const blob=await captureStory(scene,width);
    if(!active())return;
    const file=new File([blob],prefix+'-'+String(i+1).padStart(2,'0')+'.png',{type:'image/png'});
    const url=URL.createObjectURL(file);urls.push(url);files.push(file);
@@ -3186,6 +3192,8 @@ async function openGallery(){
 }
 
 const gaMeasurementId='G-R6TD4471LE';
+const recapSite=['https://2026-recap.pages.dev/','https://leechunsam3.github.io/threads-recap-2026-site/']
+ .find(root=>[root,root+'index.html'].includes(location.origin+location.pathname));
 const usageKey='threads.recap.stats.off';
 let usageOff=false;
 try{usageOff=localStorage.getItem(usageKey)==='1'}catch{}
@@ -3194,6 +3202,7 @@ const trackingDeclined=()=>navigator.globalPrivacyControl||navigator.doNotTrack=
 function usageSettings(){
  view('privacy','개인정보 처리방침','붙여넣은 답변은 이 기기에서 처리해요. Threads 아이디, 글, 순위는 Google 애널리틱스에 보내지 않아요.\n\nGoogle 애널리틱스는 쿠키와 기기 정보를 이용해 방문, 리캡 생성, 저장 횟수 등을 집계해요. 통계 설정은 이 브라우저에 저장돼요.','Threads Recap');
  el('privacyInfo').hidden=false;
+ if(rewardAdUnit)el('desc').textContent+='\n\n고화질 저장을 위해 광고 시청을 선택하면 Google에 광고를 요청해요. 기기 정보와 IP 주소가 처리될 수 있어요. 기본 저장은 광고 없이 이용할 수 있어요.';
  nextButton('확인',()=>drawer.close());
  if(trackingDeclined()){
   extra('',null);
@@ -3213,8 +3222,7 @@ function usageSettings(){
  })
 }
 const trackRecap=(()=>{
- const site=['https://2026-recap.pages.dev/','https://leechunsam3.github.io/threads-recap-2026-site/']
-  .find(root=>[root,root+'index.html'].includes(location.origin+location.pathname));
+ const site=recapSite;
  const allowed=new Set(['demo_open','muse_start','prompt_copy','recap_create','recap_complete','recap_save','recap_save_all']);
  const disabled=()=>{};
  let send=disabled,complete=false;
@@ -3263,6 +3271,109 @@ const trackRecap=(()=>{
   try{send(name)}catch{send=disabled}
  }
 })();
+
+// Keep empty until this site has an approved Google Ad Manager rewarded unit.
+const rewardAdUnit='';
+const highResRecaps=new WeakSet();
+let rewardPlaying=false,rewardScript=null;
+
+function requestExport(all){
+ if(current!==11||drawer.open||rewardPlaying)return;
+ const recap=data,choice=poster;
+ const save=width=>all?openGallery(width):download(width);
+ if(highResRecaps.has(recap))return save(1440);
+ if(!rewardAdUnit||!recapSite||isDemo||still||window!==window.top||navigator.webdriver||
+    !navigator.onLine||usageOff||trackingDeclined())return save(1080);
+
+ const owner=all?'전체 저장':'이 카드 저장';
+ const same=()=>data===recap&&current===11&&poster===choice;
+ function basic(){
+  if(!all)drawer.close();
+  if(same())save(1080)
+ }
+ function offer(retry=false){
+  view('reward',retry?'광고가 끝나기 전에 닫았어요':'고화질로 저장할까요?',
+   '광고 한 편을 끝까지 보면 모든 카드를 1440 × 2560으로 저장할 수 있어요.',owner);
+  nextButton('광고 보고 고화질 저장',watch);
+  extra('기본 화질로 저장',basic)
+ }
+ function watch(){
+  if(!same()||!drawer.open||el('primary').disabled)return;
+  nextButton('광고 불러오는 중…',null);el('primary').disabled=true;
+  const rev=screen;
+  const waiting=()=>same()&&drawer.open&&screen===rev;
+  const cancel=()=>finish('cancel');
+  let slot,service,done=false,shown=false;
+  const listeners=[];
+  const timer=setTimeout(()=>finish('empty'),6500);
+  function finish(state){
+   if(done)return;
+   done=true;clearTimeout(timer);
+   drawer.removeEventListener('close',cancel);
+   if(shown)rewardPlaying=false;
+   try{
+    for(const [name,fn] of listeners)service.removeEventListener(name,fn);
+    if(slot)window.googletag.destroySlots([slot])
+   }catch{} // A failed SDK cleanup must not block the standard download.
+   if(state==='cancel'||!same())return;
+   if(state==='empty'){
+    if(!waiting())return;
+    view('reward','지금은 광고가 없어요','기본 화질로 바로 저장할 수 있어요.',owner);
+    nextButton('기본 화질로 저장',basic);
+    return
+   }
+   if(drawer.open)return;
+   if(!highResRecaps.has(recap))return offer(true);
+   if(all)return save(1440);
+   // A fresh tap keeps the download within a mobile browser's user gesture.
+   view('reward','고화질로 준비됐어요','이번 리캡은 광고 없이 계속 고화질로 저장할 수 있어요.',owner);
+   nextButton('고화질 이미지 저장',()=>{drawer.close();if(same())save(1440)})
+  }
+  function listen(name,fn){
+   const handler=event=>{if(!done&&event.slot===slot)fn(event)};
+   service.addEventListener(name,handler);listeners.push([name,handler])
+  }
+  drawer.addEventListener('close',cancel,{once:true});
+  // Cancelling a pending request must also work when the gallery reuses the dialog.
+  extra('기본 화질로 저장',()=>{cancel();basic()});
+  window.googletag=window.googletag||{cmd:[]};
+  window.googletag.cmd.push(()=>{
+   if(done||!waiting())return cancel();
+   try{
+    const tag=window.googletag;
+    slot=tag.defineOutOfPageSlot(rewardAdUnit,tag.enums.OutOfPageFormat.REWARDED);
+    if(!slot)return finish('empty');
+    service=tag.pubads();
+    service.setPrivacySettings({limitedAds:true});
+    slot.addService(service);
+    listen('slotRenderEnded',e=>{if(e.isEmpty&&!shown)finish('empty')});
+    listen('rewardedSlotGranted',()=>{if(shown)highResRecaps.add(recap)});
+    listen('rewardedSlotClosed',()=>finish(shown?'closed':'empty'));
+    listen('rewardedSlotReady',e=>{
+     if(shown)return;
+     if(!waiting())return cancel();
+     try{if(!e.makeRewardedVisible())return finish('empty')}
+     catch{return finish('empty')}
+     clearTimeout(timer);
+     shown=rewardPlaying=true;
+     drawer.removeEventListener('close',cancel);
+     drawer.close()
+    });
+    tag.enableServices();
+    tag.display(slot)
+   }catch{finish('empty')}
+  });
+  if(!rewardScript&&!window.googletag.apiReady){
+   const script=rewardScript=document.createElement('script');
+   script.async=true;
+   script.crossOrigin='anonymous';script.referrerPolicy='no-referrer';
+   script.src='https://pagead2.googlesyndication.com/tag/js/gpt.js';
+   script.onerror=()=>{script.remove();rewardScript=null;finish('empty')};
+   document.head.append(script)
+  }
+ }
+ offer()
+}
 
 const ui=document.querySelector('#ui'), sr=document.querySelector('#sr'), [prev,next]=document.querySelectorAll('nav button');
 const media=matchMedia('(prefers-reduced-motion: reduce)'),still=location.search.includes('render');
@@ -3364,9 +3475,9 @@ function buildUI(){
   }
  }
  if(i===11){
-  button(saveAction,32,627,386,62,download);
+  button(saveAction,32,627,386,62,()=>requestExport(false));
   for(const {id,label,x} of finalActions()){
-   button(label,x-61,689,122,49,id==='gallery'?openGallery:id==='cards'?posterOptions:()=>go(results.deck[0]),id,false)
+   button(label,x-61,689,122,49,id==='gallery'?()=>requestExport(true):id==='cards'?posterOptions:()=>go(results.deck[0]),id,false)
   }
   addCreatorLink();
  }else if(i==='bingo')bingoControls(button);
@@ -3383,14 +3494,17 @@ function addCreatorLink(){
  profile.onpointerleave=()=>{over=-1};
  ui.append(profile);
 }
-function download(){
+function download(width=1080){
  if(current!==11)return;
  const name=cardChoices().find(c=>c.id===poster).name;
  const w=out.width,{x,y}=lightAim;
- lightAim.x=lightAim.y=0;resize(1080);paint(current,4,2,true);
- let a=document.createElement('a');a.href=out.toDataURL('image/png');a.download='Threads-Recap-2026-'+data.handle.slice(1)+'-'+name+'.png';a.click();
+ let url;
+ try{
+  lightAim.x=lightAim.y=0;resize(width);paint(current,4,2,true);
+  url=out.toDataURL('image/png');
+ }finally{lightAim.x=x;lightAim.y=y;resize(w);drawNow()}
+ const a=document.createElement('a');a.href=url;a.download='Threads-Recap-2026-'+data.handle.slice(1)+'-'+name+'.png';a.click();
  if(!isDemo)trackRecap('recap_save');
- lightAim.x=x;lightAim.y=y;resize(w);drawNow()
 }
 const snapshotFrame=document.createElement('canvas');
 let previous=null,dir=1;
@@ -3470,7 +3584,7 @@ ui.addEventListener('click',e=>{
  else if(x>.75||current===1&&y>.88)step(1)
 },true);
 addEventListener('keydown',e=>{
- if(drawer.open)return;
+ if(drawer.open||rewardPlaying)return;
  if(e.code==='Escape'||e.code==='Home'){go(0);return}
  if(e.code==='ArrowRight'||e.code==='ArrowLeft'||e.code==='Space'&&e.target===document.body){e.preventDefault();step(e.code==='ArrowLeft'?-1:1)}
 });
@@ -3506,7 +3620,12 @@ async function init(){
  try{initMetal()}catch(error){console.warn(error);metal=null}
  resize(still?1080:min(1080,Math.round(Math.max(out.getBoundingClientRect().width*devicePixelRatio,675)/9)*9));
  ready=true;routePreview(true);
- addEventListener('hashchange',()=>routePreview());
+ addEventListener('hashchange',event=>{
+  // Google Publisher Tag changes the URL during a rewarded ad. Keep the active card.
+  if(event.newURL?.endsWith('#goog_rewarded')||
+     (event.oldURL?.endsWith('#goog_rewarded')&&!location.hash))return;
+  routePreview()
+ });
  if(!still)requestAnimationFrame(frame)
 }
 initGuide();window.boot=init();
